@@ -1,5 +1,11 @@
 # Hermes Fleet Configuration
 type: ha-integration
+
+ha_integration:
+  domain: tasmota_fwupdate
+  categories:
+    - diy_makers.boards_hardware
+    - hubs_protocols.wireless_protocols
 profile: full
 openhands:
   enabled: true

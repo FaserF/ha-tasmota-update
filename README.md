@@ -1,9 +1,11 @@
 # Tasmota Firmware Update for Home Assistant
 
+<!-- ha-marketplace:exclude-start -->
 [![GitHub Release][releases-shield]][releases]
 [![License][license-shield]][license]
 [![hacs][hacs-shield]][hacs]
 [![Maintainability][maintainability-shield]][maintainability]
+<!-- ha-marketplace:exclude-end -->
 
 This custom integration provides firmware update functionality for Tasmota devices in Home Assistant. It works alongside the official Tasmota integration and adds an `update` entity to existing Tasmota devices, mapping them via MAC address.
 
@@ -43,14 +45,14 @@ More information [are available here](https://github.com/emontnemery/hatasmota/i
 - **Release Notes**: Fetches and displays release notes from the official Tasmota GitHub repository.
 - **Coexistence**: Designed to work perfectly with the official Tasmota integration.
 
-### HACS (Recommended)
+### Home Assistant Marketplace (fka HACS) (Recommended)
 [![Downloads (Current release)](https://img.shields.io/github/downloads/FaserF/ha-tasmota-update/latest/tasmota_fwupdate.zip?label=Downloads%20(Current%20release)&style=for-the-badge)](https://github.com/FaserF/ha-tasmota-update/releases)
 
 This integration is fully compatible with [HACS](https://hacs.xyz/).
 
 [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=FaserF&repository=ha-tasmota-update&category=integration)
 
-1. Click the button above to add the custom repository to HACS.
+1. Click the button above to add the custom repository to Home Assistant Marketplace (fka HACS).
 2. Search for "Tasmota Firmware Update".
 3. Install and restart Home Assistant.
 
