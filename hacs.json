@@ -1,5 +1,6 @@
 {
   "name": "Tasmota Firmware Update",
+  "homeassistant": "2025.3.0",
   "render_readme": true,
   "zip_release": true,
   "filename": "tasmota_fwupdate.zip"

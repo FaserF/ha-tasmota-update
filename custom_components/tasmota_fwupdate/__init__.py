@@ -182,14 +182,5 @@ async def async_setup_device(
 async def async_remove_config_entry_device(
     hass: HomeAssistant, config_entry: ConfigEntry, device_entry: dr.DeviceEntry
 ) -> bool:
-    """Remove Tasmota config entry from a device."""
-
-    connections = device_entry.connections
-    macs = [c[1] for c in connections if c[0] == CONNECTION_NETWORK_MAC]
-    tasmota_discovery = hass.data[discovery.TASMOTA_DISCOVERY_INSTANCE]
-    for mac in macs:
-        await tasmota_discovery.clear_discovery_topic(
-            mac, config_entry.data[CONF_DISCOVERY_PREFIX]
-        )
-
+    """Remove Tasmota config entry from a device without clearing shared MQTT discovery."""
     return True
