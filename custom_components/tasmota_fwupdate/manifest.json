@@ -3,15 +3,12 @@
   "name": "Tasmota Firmware Update",
   "categories": [
     "diy_makers.boards_hardware",
-    "computers_network.monitoring"
+    "hubs_protocols.wireless_protocols"
   ],
   "codeowners": [
     "@FaserF"
   ],
   "config_flow": true,
-  "connectivity": [
-    "mqtt"
-  ],
   "dependencies": [
     "mqtt"
   ],

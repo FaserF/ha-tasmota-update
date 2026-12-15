@@ -36,8 +36,8 @@ More information [are available here](https://github.com/emontnemery/hatasmota/i
 | **Trade Republic (Zinsen & kostenlose ETF-Sparpläne)** | Kompatibel mit Home Assistant Depot- & Cashflow-Sensoren | [Offizielle Geräte-Seite →](https://fabiseitz.de/go/tr) |
 | **Finanzfluss Copilot Dashboard** | Automatische Konto-, Depot- & Freistellungsauftrag-Synchronisation | [Offizielle Geräte-Seite →](https://fabiseitz.de/go/finanzfluss) |
 
-
 ---
+
 ## Features
 
 - **Standard Update Entities**: Adds official Home Assistant `update` entities to your Tasmota devices.
@@ -45,18 +45,20 @@ More information [are available here](https://github.com/emontnemery/hatasmota/i
 - **Release Notes**: Fetches and displays release notes from the official Tasmota GitHub repository.
 - **Coexistence**: Designed to work perfectly with the official Tasmota integration.
 
-### HACS (Recommended)
+### Home Assistant Marketplace (fka HACS) (Recommended)
+
 [![Downloads (Current release)](https://img.shields.io/github/downloads/FaserF/ha-tasmota-update/latest/tasmota_fwupdate.zip?label=Downloads%20(Current%20release)&style=for-the-badge)](https://github.com/FaserF/ha-tasmota-update/releases)
 
 This integration is fully compatible with [HACS](https://hacs.xyz/).
 
 [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=FaserF&repository=ha-tasmota-update&category=integration)
 
-1. Click the button above to add the custom repository to HACS.
+1. Click the button above to add the custom repository to Home Assistant Marketplace (fka HACS).
 2. Search for "Tasmota Firmware Update".
 3. Install and restart Home Assistant.
 
 ### Manual
+
 1. Download the `tasmota_fwupdate` folder from `custom_components` in this repository.
 2. Copy it into your Home Assistant `custom_components` directory.
 3. Restart Home Assistant.

@@ -160,16 +160,10 @@ async def async_setup_entry(
     # Initial fetch
     await _refresh_latest_release()
 
-    # Schedule periodic refresh (every 24 hours)
-    unsub = async_track_time_interval(
-        hass, _refresh_latest_release, VERSION_CHECK_INTERVAL
+    # Schedule periodic refresh (every 24 hours) and clean up on unload
+    config_entry.async_on_unload(
+        async_track_time_interval(hass, _refresh_latest_release, VERSION_CHECK_INTERVAL)
     )
-
-    # Store unsub for cleanup
-    if DOMAIN not in hass.data:
-        hass.data[DOMAIN] = {}
-    if "version_check_unsub" not in hass.data[DOMAIN]:
-        hass.data[DOMAIN]["version_check_unsub"] = unsub
 
     @callback
     def async_discover(

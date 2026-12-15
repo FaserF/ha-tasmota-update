@@ -68,25 +68,11 @@ def is_stock_build(version_str: str) -> bool:
     if not (match := VERSION_VARIANT_PATTERN.match(version_str)):
         return False
 
-    version_num_str = match.group("version")
     variant = match.group("variant")
 
     # Normalize variant: versions >= 15.0 may prefix standard variants with 'release-'
     if variant.startswith("release-"):
         variant = variant[8:]
-
-    # Safety check: Versions older than 9.1.0 require manual migration paths
-    try:
-        version_parts = tuple(int(p) for p in version_num_str.split("."))
-        if version_parts < MIN_SAFE_VERSION:
-            _LOGGER.warning(
-                "Tasmota version %s is too old for auto-update. "
-                "Please follow the manual migration path to 9.1.0 first.",
-                version_num_str,
-            )
-            return False
-    except ValueError:
-        return False
 
     if variant in ["minimal", "tasmota-minimal", "battery", "tasmota-battery"]:
         return False

@@ -22,6 +22,7 @@ from .const import (
     DATA_UNSUB,
     PLATFORMS,
 )
+from .ha_sentinel_discovery import async_register_with_ha_sentinel
 from .hatasmota.const import (
     CONF_IP,
     CONF_MAC,
@@ -88,6 +89,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     )
 
     _LOGGER.debug("tasmota_fwupdate setup complete")
+    entry.async_create_background_task(
+        hass,
+        async_register_with_ha_sentinel(hass, entry),
+        f"{entry.domain}_ha_sentinel_discovery",
+    )
     return True
 
 
@@ -128,7 +134,8 @@ async def _remove_device(
     """Remove a discovered Tasmota device."""
     if hasattr(device_registry, "async_get_device_by_connection"):
         device = device_registry.async_get_device_by_connection(
-            (CONNECTION_NETWORK_MAC, mac)
+            (CONNECTION_NETWORK_MAC, mac),
+            config_entry.entry_id,
         )
     else:
         device = device_registry.async_get_device(
@@ -181,14 +188,5 @@ async def async_setup_device(
 async def async_remove_config_entry_device(
     hass: HomeAssistant, config_entry: ConfigEntry, device_entry: dr.DeviceEntry
 ) -> bool:
-    """Remove Tasmota config entry from a device."""
-
-    connections = device_entry.connections
-    macs = [c[1] for c in connections if c[0] == CONNECTION_NETWORK_MAC]
-    tasmota_discovery = hass.data[discovery.TASMOTA_DISCOVERY_INSTANCE]
-    for mac in macs:
-        await tasmota_discovery.clear_discovery_topic(
-            mac, config_entry.data[CONF_DISCOVERY_PREFIX]
-        )
-
+    """Remove Tasmota config entry from a device without clearing shared MQTT discovery."""
     return True
