@@ -32,6 +32,8 @@ TO_REDACT = {
     "longitude",
     "elevation",
 }
+ISSUE_KEYS_TO_REDACT = {"mac", "topic"}
+
 
 
 def _anonymize_mac(mac: str) -> str:

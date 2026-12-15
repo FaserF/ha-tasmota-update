@@ -1,9 +1,11 @@
 # Tasmota Firmware Update for Home Assistant
 
+<!-- ha-marketplace:exclude-start -->
 [![GitHub Release][releases-shield]][releases]
 [![License][license-shield]][license]
 [![hacs][hacs-shield]][hacs]
 [![Maintainability][maintainability-shield]][maintainability]
+<!-- ha-marketplace:exclude-end -->
 
 This custom integration provides firmware update functionality for Tasmota devices in Home Assistant. It works alongside the official Tasmota integration and adds an `update` entity to existing Tasmota devices, mapping them via MAC address.
 

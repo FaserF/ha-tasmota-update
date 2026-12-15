@@ -1,10 +1,17 @@
 {
   "domain": "tasmota_fwupdate",
   "name": "Tasmota Firmware Update",
+  "categories": [
+    "diy_makers.boards_hardware",
+    "computers_network.monitoring"
+  ],
   "codeowners": [
     "@FaserF"
   ],
   "config_flow": true,
+  "connectivity": [
+    "mqtt"
+  ],
   "dependencies": [
     "mqtt"
   ],
@@ -17,7 +24,7 @@
   "mqtt": [
     "tasmota/discovery/#"
   ],
+  "quality_scale": "platinum",
   "requirements": [],
-  "version": "1.0.6-dev0",
-  "quality_scale": "platinum"
+  "version": "1.0.6-dev0"
 }
