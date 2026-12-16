@@ -9,14 +9,16 @@ try:
 except ImportError:
     import voluptuous as vol  # type: ignore[no-redef]
 from homeassistant.components.mqtt import valid_subscribe_topic
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.config_entries import ConfigFlowResult
 from homeassistant.helpers.service_info.mqtt import MqttServiceInfo
 
+from .config_flow_base import BaseConfigFlow
 from .const import CONF_DISCOVERY_PREFIX, DEFAULT_PREFIX, DOMAIN
 
 
-class FlowHandler(ConfigFlow, domain=DOMAIN):  # type: ignore
+class FlowHandler(BaseConfigFlow, domain=DOMAIN):  # type: ignore
     """Handle a config flow."""
+    PRIVACY_STEP_ENABLED = False
 
     VERSION = 1
 
@@ -77,7 +79,7 @@ class FlowHandler(ConfigFlow, domain=DOMAIN):  # type: ignore
             else:
                 data[CONF_DISCOVERY_PREFIX] = prefix
             if not bad_prefix:
-                return self.async_create_entry(
+                return await self.async_finish_with_privacy(
                     title="Tasmota Firmware Update", data=data
                 )
 
@@ -96,6 +98,6 @@ class FlowHandler(ConfigFlow, domain=DOMAIN):  # type: ignore
         data = {CONF_DISCOVERY_PREFIX: self._prefix}
 
         if user_input is not None:
-            return self.async_create_entry(title="Tasmota Firmware Update", data=data)
+            return await self.async_finish_with_privacy(title="Tasmota Firmware Update", data=data)
 
         return self.async_show_form(step_id="confirm")

@@ -21,7 +21,10 @@
       }
     },
     "error": {
-      "invalid_discovery_topic": "Invalid discovery topic"
+      "invalid_discovery_topic": "Invalid discovery topic",
+      "cannot_connect": "Failed to connect. Please check host, network, or service availability.",
+      "invalid_auth": "Invalid authentication credentials.",
+      "unknown": "Unexpected error occurred."
     },
     "abort": {
       "already_configured": "Service is already configured",
