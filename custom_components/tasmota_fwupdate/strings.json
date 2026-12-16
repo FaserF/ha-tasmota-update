@@ -31,6 +31,9 @@
       "invalid_discovery_info": "Invalid discovery information",
       "invalid_discovery_prefix": "Invalid discovery prefix",
       "single_instance_allowed": "Only a single configuration of Tasmota Firmware Update is allowed."
+    },
+    "progress": {
+      "connecting": "Connecting and validating configuration..."
     }
   },
   "title": "Tasmota Firmware Update",
