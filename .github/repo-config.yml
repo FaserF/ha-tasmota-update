@@ -1,2 +1,7 @@
 config_flow:
   privacy_step: false
+frontend:
+  enabled: true
+  mode: ha-panel
+  panel:
+    show_in_sidebar: false
