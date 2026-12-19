@@ -17,7 +17,7 @@
     "mqtt",
     "panel_custom"
   ],
-  "documentation": "https://github.com/FaserF/ha-tasmota-update",
+  "documentation": "https://faserf.github.io/ha-tasmota-update/",
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/FaserF/ha-tasmota-update/issues",
   "loggers": [
