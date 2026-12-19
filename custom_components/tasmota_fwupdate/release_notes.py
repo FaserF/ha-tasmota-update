@@ -66,9 +66,10 @@ def build_release_summary(release_notes: str, max_length: int = 250) -> str:
     """Create a clean text summary skipping leading standalone image lines."""
     if not release_notes:
         return ""
+    normalized = release_notes.replace("\r\n", "\n")
     paragraphs = [
         p.strip()
-        for p in release_notes.split("\n\n")
+        for p in normalized.split("\n\n")
         if p.strip() and not _MD_IMG_RE.fullmatch(p.strip())
     ]
     first_para = paragraphs[0] if paragraphs else ""
