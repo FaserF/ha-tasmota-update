@@ -5,3 +5,25 @@ frontend:
   mode: ha-panel
   panel:
     show_in_sidebar: false
+type: ha-integration
+deprecated: false
+ha_integration:
+  domain: tasmota_fwupdate
+pages:
+  enabled: true
+sponsors:
+  enabled: true
+  github: FaserF
+  paypal: FaserF
+readme:
+  managed: true
+  owner: FaserF
+  repo_name: ha-tasmota-update
+  title: Tasmota Firmware Update
+  tagline: Tasmota Firmware update custom Homeassistant Integration
+  docs_url: https://faserf.github.io/ha-tasmota-update/
+  banner:
+    mode: capsule
+  quick_links: true
+  show_support: true
+  show_agent_commands: true
