@@ -12,7 +12,7 @@ import aiohttp
 from homeassistant.components import update
 from homeassistant.components.update import UpdateEntity, UpdateEntityFeature
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.dispatcher import (
     async_dispatcher_connect,
@@ -26,9 +26,10 @@ from packaging.version import InvalidVersion, Version
 from .const import DATA_REMOVE_DISCOVER_COMPONENT, DOMAIN
 from .discovery import TASMOTA_DISCOVERY_ENTITY_NEW
 from .entity import TasmotaAvailability, TasmotaDiscoveryUpdate, TasmotaEntity
-from .hatasmota import TasmotaUpdate, is_stock_build
+from .hatasmota import TasmotaUpdate, is_minimal_build, is_stock_build
 from .hatasmota.entity import TasmotaEntity as HATasmotaEntity
 from .hatasmota.models import DiscoveryHashType
+from .release_notes import build_release_summary, normalize_release_notes
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -36,7 +37,10 @@ _LOGGER = logging.getLogger(__name__)
 GITHUB_RELEASES_URL = "https://api.github.com/repos/arendst/Tasmota/releases/latest"
 GITHUB_RELEASE_PAGE = "https://github.com/arendst/Tasmota/releases/latest"
 VERSION_CHECK_INTERVAL = timedelta(hours=24)
-UPDATE_TIMEOUT = timedelta(minutes=5)
+UPDATE_TIMEOUT = timedelta(minutes=8)
+UPDATE_PROGRESS_INTERVAL = timedelta(seconds=5)
+UPDATE_SAME_VERSION_GRACE = timedelta(seconds=45)
+UPDATE_NO_OFFLINE_MAX_WAIT = timedelta(seconds=90)
 
 # Staged upgrade path for old Tasmota firmware versions
 # Each tuple: (minimum_version_to_skip_this_step, upgrade_url)
@@ -83,21 +87,10 @@ async def _fetch_latest_release(hass: HomeAssistant) -> dict[str, Any] | None:
                 # Get release URL
                 release_url = data.get("html_url", GITHUB_RELEASE_PAGE)
 
-                # Get release body (full changelog in Markdown)
-                release_notes = data.get("body", "")
-
-                # Create summary (first 250 chars of release notes)
-                release_summary = ""
-                if release_notes:
-                    # Take first paragraph or first 250 chars
-                    first_para = release_notes.split("\n\n")[0]
-                    release_summary = (
-                        first_para[:250] + "..."
-                        if len(first_para) > 250
-                        else first_para
-                    )
-                    # Clean up markdown for summary
-                    release_summary = re.sub(r"[#*`]", "", release_summary).strip()
+                # Get release body (full changelog in Markdown) and fix image URLs
+                raw_notes = data.get("body", "")
+                release_notes = normalize_release_notes(raw_notes, tag)
+                release_summary = build_release_summary(release_notes)
 
                 _LOGGER.debug(
                     "Fetched latest Tasmota release: %s (%s)",
@@ -215,24 +208,20 @@ class TasmotaUpdateEntity(
         self._release_notes: str | None = _release_cache.get("release_notes")
         self._rate_limited: bool = _release_cache.get("rate_limited", False)
         self._update_in_progress: bool = False
+        self._update_stage: str | None = None
+        self._update_status: str | None = None
+        self._update_percentage: int | None = None
+        self._update_target_version: str | None = None
+        self._saw_offline_during_update: bool = False
+        self._saw_minimal_during_update: bool = False
+        self._progress_unsub: CALLBACK_TYPE | None = None
         self._version_before_update: str | None = None
         self._suppress_availability_updates: bool = False
         self._update_started: datetime | None = None
         self._unsupported_reason: str | None = None
 
     def _get_next_upgrade_target(self) -> tuple[str | None, str | None]:
-        """Calculate next upgrade target version and URL based on staged upgrade path.
-
-        Returns tuple of (target_version, url).
-        - url is a string: explicit staged intermediate step (old firmware only).
-        - url is None AND target_version == latest: send plain Upgrade 1 (safe for all chips).
-        - url is None AND target_version != latest: firmware too old, manual upgrade required.
-
-        For firmware >= 9.1.0, url=None is intentional. Only 'Upgrade 1' is sent without
-        overwriting the device's OtaUrl. This ensures Tasmota uses its own correctly
-        configured OtaUrl for the right chip variant (ESP8266, ESP32-C3, ESP32-S3, etc.).
-        Overwriting OtaUrl with a generic URL would flash the wrong binary on non-standard chips.
-        """
+        """Calculate next upgrade target version and URL (staged path for old FW)."""
         if not self._attr_installed_version:
             return None, None
 
@@ -275,6 +264,83 @@ class TasmotaUpdateEntity(
         return self._update_in_progress
 
     @property
+    def update_percentage(self) -> int | None:
+        """Return approximate update progress percentage while updating."""
+        if not self._update_in_progress:
+            return None
+        return self._update_percentage
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Return extra state attributes with live OTA update status."""
+        attrs: dict[str, Any] = {}
+        if self._update_in_progress:
+            attrs["update_stage"] = self._update_stage
+            attrs["update_status"] = self._update_status
+            if self._update_target_version:
+                attrs["update_target_version"] = self._update_target_version
+        return attrs
+
+    def _compute_progress_estimate(self) -> tuple[str, str, int]:
+        """Compute approximate update stage, status message, and percentage."""
+        elapsed = (
+            (dt_util.utcnow() - self._update_started).total_seconds()
+            if self._update_started
+            else 0.0
+        )
+        if self._update_stage == "verifying":
+            return "verifying", "Verifying installed firmware version...", 95
+        if self._saw_minimal_during_update:
+            if self._saw_offline_during_update and self._update_stage == "rebooting":
+                pct = min(92, 78 + int(elapsed / 15))
+                return "rebooting", "Device rebooting after full firmware flash...", pct
+            pct = min(75, 55 + int(elapsed / 10))
+            return (
+                "minimal",
+                "Minimal firmware installed — downloading full firmware...",
+                pct,
+            )
+        if self._saw_offline_during_update:
+            pct = min(90, 70 + int(elapsed / 12))
+            return "rebooting", "Device rebooting and reconnecting...", pct
+        if elapsed < 10:
+            return "starting", "Starting firmware update...", min(15, 5 + int(elapsed))
+        pct = min(48, 15 + int((elapsed - 10) * 0.8))
+        return "downloading", "Downloading & flashing firmware...", pct
+
+    def _finish_update(self, *, reason: str) -> None:
+        """Clear update state, cancel timer, and stop suppressing availability."""
+        _LOGGER.debug("Finishing OTA update state (%s)", reason)
+        self._update_in_progress = False
+        self._suppress_availability_updates = False
+        self._update_stage = None
+        self._update_status = None
+        self._update_percentage = None
+        self._update_target_version = None
+        self._saw_offline_during_update = False
+        self._saw_minimal_during_update = False
+        self._version_before_update = None
+        self._update_started = None
+        if self._progress_unsub is not None:
+            self._progress_unsub()
+            self._progress_unsub = None
+
+    @callback
+    def _on_progress_tick(self, _now: datetime | None = None) -> None:
+        """Advance approximate progress and enforce timeout during update."""
+        if not self._update_in_progress or not self._update_started:
+            return
+        if dt_util.utcnow() - self._update_started > UPDATE_TIMEOUT:
+            _LOGGER.warning("Firmware update timed out after %s", UPDATE_TIMEOUT)
+            self._finish_update(reason="timeout")
+            self.async_write_ha_state()
+            return
+        self._update_stage, self._update_status, self._update_percentage = (
+            self._compute_progress_estimate()
+        )
+        self.async_write_ha_state()
+
+    @property
     def supported_features(self) -> UpdateEntityFeature:
         """Return supported features."""
         features = UpdateEntityFeature.RELEASE_NOTES | UpdateEntityFeature.PROGRESS
@@ -291,12 +357,29 @@ class TasmotaUpdateEntity(
         return super().available
 
     async def availability_updated(self, available: bool) -> None:
-        """Handle updated availability, suppressed during firmware update."""
+        """Handle updated availability, suppressing flaps while polling on reconnect."""
         if self._suppress_availability_updates:
-            _LOGGER.debug(
-                "Suppressing availability update (%s) during firmware update",
-                available,
-            )
+            self._available = available
+            if not available:
+                self._saw_offline_during_update = True
+                self._update_stage = "rebooting"
+                self._update_stage, self._update_status, self._update_percentage = (
+                    self._compute_progress_estimate()
+                )
+                _LOGGER.debug(
+                    "Device went offline during firmware update; keeping entity available"
+                )
+                self.async_write_ha_state()
+            else:
+                _LOGGER.debug(
+                    "Device reconnected during firmware update; polling Status 2"
+                )
+                if self._saw_offline_during_update:
+                    self._update_stage = "verifying"
+                    self._update_status = "Verifying installed firmware version..."
+                    self._update_percentage = 95
+                    self.async_write_ha_state()
+                await self._tasmota_entity.poll_status()
             return
         await super().availability_updated(available)
 
@@ -350,6 +433,13 @@ class TasmotaUpdateEntity(
             )
         )
 
+    async def async_will_remove_from_hass(self) -> None:
+        """Clean up progress timer when removed."""
+        if self._progress_unsub is not None:
+            self._progress_unsub()
+            self._progress_unsub = None
+        await super().async_will_remove_from_hass()
+
     @callback
     def _on_release_update(self, release_info: dict[str, Any]) -> None:
         """Handle release info update from coordinator."""
@@ -366,53 +456,59 @@ class TasmotaUpdateEntity(
 
     @callback
     def _on_state_callback(self, version: str) -> None:
-        """Update the version."""
+        """Update the version while keeping intermediate OTA stages stable."""
         self._installed_version_raw = version
         new_version = _parse_installed_version(version)
 
         # Check for update timeout
         if self._update_in_progress and self._update_started:
-            if dt_util.utcnow() - self._update_started > UPDATE_TIMEOUT:
-                _LOGGER.warning(
-                    "Firmware update timed out after %s",
-                    UPDATE_TIMEOUT,
+            elapsed = dt_util.utcnow() - self._update_started
+            if elapsed > UPDATE_TIMEOUT:
+                _LOGGER.warning("Firmware update timed out after %s", UPDATE_TIMEOUT)
+                self._finish_update(reason="timeout")
+            elif is_minimal_build(version):
+                # Intermediate minimal firmware: keep update running and do not flap
+                # to "unavailable" or "Custom firmware detected".
+                self._saw_minimal_during_update = True
+                self._saw_offline_during_update = False
+                self._update_stage = "minimal"
+                self._update_stage, self._update_status, self._update_percentage = (
+                    self._compute_progress_estimate()
                 )
-                self._update_in_progress = False
-                self._suppress_availability_updates = False
-                self._version_before_update = None
-                self._update_started = None
-
-        # Check if update just completed (device came back with new version)
-        if self._update_in_progress:
-            if new_version and new_version != self._version_before_update:
-                # Update completed successfully - version changed
+                _LOGGER.info("Tasmota '%s' booted minimal image (%s); continuing OTA", self.entity_id, version)
+                self.async_write_ha_state()
+                return
+            elif new_version and new_version != self._version_before_update:
                 _LOGGER.info(
                     "Tasmota firmware update completed: %s -> %s",
                     self._version_before_update,
                     new_version,
                 )
-                self._update_in_progress = False
-                self._suppress_availability_updates = False
-                self._version_before_update = None
-                self._update_started = None
+                self._finish_update(reason="completed")
             elif new_version:
-                # Device came back but version same - update might have failed or was same version
-                _LOGGER.debug(
-                    "Device back online after update, version: %s",
+                # Ignore stale/pre-reboot Status 2 echo matching old version.
+                if elapsed < UPDATE_SAME_VERSION_GRACE or (
+                    not self._saw_offline_during_update
+                    and not self._saw_minimal_during_update
+                    and elapsed < UPDATE_NO_OFFLINE_MAX_WAIT
+                ):
+                    _LOGGER.debug(
+                        "Ignoring pre-reboot Status 2 echo (%s) during active update",
+                        version,
+                    )
+                    self.async_write_ha_state()
+                    return
+                _LOGGER.warning(
+                    "Device back online after update with unchanged version: %s",
                     new_version,
                 )
-                self._update_in_progress = False
-                self._suppress_availability_updates = False
-                self._version_before_update = None
-                self._update_started = None
+                self._finish_update(reason="unchanged_version")
 
         self._attr_installed_version = new_version
 
-        # Evaluate support status
-        # Note: we use the raw 'version' string from the callback for is_stock_build
-        # because it contains the variant info needed for the regex.
+        # Evaluate support status using raw version (contains variant info).
         self._unsupported_reason = None
-        if version:
+        if version and not self._update_in_progress:
             if not is_stock_build(version):
                 self._unsupported_reason = (
                     "Automatic updates are only supported for official Tasmota builds. "
@@ -420,14 +516,7 @@ class TasmotaUpdateEntity(
                 )
             elif new_version:
                 next_target, url = self._get_next_upgrade_target()
-                # Unsupported only when next_target is below latest AND url is None
-                # (meaning we're stuck in a "too old for auto OTA" stage).
-                # If next_target == latest and url is None, that is the normal current-firmware path.
-                if (
-                    next_target
-                    and url is None
-                    and next_target != self._attr_latest_version
-                ):
+                if next_target and url is None and next_target != self._attr_latest_version:
                     self._unsupported_reason = (
                         f"Your current firmware ({new_version}) is too old for automatic OTA updates. "
                         f"Manual upgrade to at least version {next_target} required."
@@ -439,6 +528,13 @@ class TasmotaUpdateEntity(
         self, version: str | None, backup: bool, **kwargs: Any
     ) -> None:
         """Install an update with staged upgrade support for old firmware."""
+        if self._update_in_progress:
+            _LOGGER.debug(
+                "Update already in progress for '%s'; ignoring duplicate request",
+                self.entity_id,
+            )
+            return
+
         # Get the appropriate upgrade target and URL
         next_target, url = self._get_next_upgrade_target()
 
@@ -460,11 +556,22 @@ class TasmotaUpdateEntity(
                 next_target,
             )
 
-        # Store current version to detect completion
+        # Store current version and start smooth progress tracking
         self._version_before_update = self._attr_installed_version
+        self._update_target_version = next_target or self._attr_latest_version
         self._update_in_progress = True
         self._suppress_availability_updates = True
+        self._saw_offline_during_update = False
+        self._saw_minimal_during_update = False
         self._update_started = dt_util.utcnow()
+        self._update_stage = "starting"
+        self._update_status = "Starting firmware update..."
+        self._update_percentage = 5
+        if self._progress_unsub is not None:
+            self._progress_unsub()
+        self._progress_unsub = async_track_time_interval(
+            self.hass, self._on_progress_tick, UPDATE_PROGRESS_INTERVAL
+        )
         self.async_write_ha_state()
 
         _LOGGER.info(

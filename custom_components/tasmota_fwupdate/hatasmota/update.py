@@ -63,6 +63,25 @@ OFFICIAL_VARIANTS = {
 }
 
 
+MINIMAL_VARIANTS = {
+    "minimal",
+    "tasmota-minimal",
+    "tasmota32-minimal",
+}
+
+
+def is_minimal_build(version_str: str) -> bool:
+    """Return True if the version string indicates an intermediate minimal build."""
+    if not (match := VERSION_VARIANT_PATTERN.match(version_str)):
+        return False
+
+    variant = match.group("variant").lower()
+    if variant.startswith("release-"):
+        variant = variant[8:]
+
+    return variant in MINIMAL_VARIANTS
+
+
 def is_stock_build(version_str: str) -> bool:
     """Return True if the version string indicates a stock build and is safe to update."""
     if not (match := VERSION_VARIANT_PATTERN.match(version_str)):
