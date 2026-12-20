@@ -73,7 +73,7 @@ async def _fetch_latest_release(hass: HomeAssistant) -> dict[str, Any] | None:
     """
     try:
         session = async_get_clientsession(hass)
-        async with asyncio.timeout(30):
+        async with asyncio.timeout(10):
             response = await session.get(
                 GITHUB_RELEASES_URL,
                 headers={"Accept": "application/vnd.github.v3+json"},
@@ -150,8 +150,26 @@ async def async_setup_entry(
             # Notify all update entities to refresh
             async_dispatcher_send(hass, f"{DOMAIN}_release_update", release_info)
 
-    # Initial fetch
-    await _refresh_latest_release()
+    # Schedule initial fetch in background after startup to avoid blocking platform setup
+    async def _async_delayed_initial_refresh() -> None:
+        if not hass.is_running:
+            from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
+
+            started = asyncio.Event()
+            unsub = hass.bus.async_listen_once(
+                EVENT_HOMEASSISTANT_STARTED, lambda _ev: started.set()
+            )
+            try:
+                await asyncio.wait_for(started.wait(), timeout=120)
+            except TimeoutError:
+                unsub()
+        await _refresh_latest_release()
+
+    config_entry.async_create_background_task(
+        hass,
+        _async_delayed_initial_refresh(),
+        f"{DOMAIN}_initial_release_fetch",
+    )
 
     # Schedule periodic refresh (every 24 hours) and clean up on unload
     config_entry.async_on_unload(
