@@ -49,20 +49,6 @@ More information [are available here](https://github.com/emontnemery/hatasmota/i
 
 ---
 
-## ❤️ Support This Project
-
-> I maintain this integration in my **free time alongside my regular job** — bug hunting, new features, and testing on real hardware. Test devices cost money, and every donation helps me stay independent and free up more time for open-source work.
->
-> Donations are completely voluntary — but the more support I receive, the less I depend on other income sources and the more time I can realistically invest into these GitHub projects. 💪
-
-<div align="center">
-
-[![GitHub Sponsors](https://img.shields.io/badge/Sponsor%20on-GitHub-%23EA4AAA?style=for-the-badge&logo=github-sponsors&logoColor=white)](https://github.com/sponsors/FaserF)&nbsp;&nbsp;
-
-</div>
-
----
-
 ## 🔌 Recommended Hardware & Ecosystem Links
 
 | Device / Service | Integration Use Case | Link |
@@ -84,7 +70,6 @@ More information [are available here](https://github.com/emontnemery/hatasmota/i
 [![Downloads (Current release)](https://img.shields.io/github/downloads/FaserF/ha-tasmota-update/latest/tasmota_fwupdate.zip?label=Downloads%20(Current%20release)&style=for-the-badge)](https://github.com/FaserF/ha-tasmota-update/releases)
 
 This integration is fully compatible with [HACS](https://hacs.xyz/).
-
 
 1. Click the button above to add the custom repository to Home Assistant Marketplace (fka HACS).
 2. Search for "Tasmota Firmware Update".
@@ -114,19 +99,6 @@ This integration is fully compatible with [HACS](https://hacs.xyz/).
 - **Safeboot Recovery:** If a device drops offline and enters Safeboot, it will typically broadcast its own temporary Wi-Fi access point (e.g. `tasmota-XXXXXX-XXXX` at `192.168.4.1`). Connect to it to re-apply Wi-Fi settings or complete the OTA firmware flash.
 
 Use this integration at your own risk.
-
-## License
-
-[MIT License](LICENSE)
-
-[releases-shield]: https://img.shields.io/github/v/release/FaserF/ha-tasmota-update?style=for-the-badge
-[releases]: https://github.com/FaserF/ha-tasmota-update/releases
-[license-shield]: https://img.shields.io/github/license/FaserF/ha-tasmota-update?style=for-the-badge
-[license]: LICENSE
-[hacs-shield]: https://img.shields.io/badge/HACS-Custom-orange.svg?style=for-the-badge
-[hacs]: https://github.com/hacs/integration
-[maintainability-shield]: https://img.shields.io/codeclimate/maintainability/FaserF/ha-tasmota-update?style=for-the-badge
-[maintainability]: https://codeclimate.com/github/FaserF/ha-tasmota-update
 <!-- readme:custom-end -->
 
 <!-- readme:install-start -->
@@ -157,7 +129,7 @@ Use this integration at your own risk.
 
 </div>
 
-More sponsorship options: [https://fabiseitz.de/sponsor.html](https://fabiseitz.de/sponsor.html)
+More sponsorship options: [https://github.com/sponsors/FaserF](https://github.com/sponsors/FaserF)
 <!-- readme:support-end -->
 
 <!-- readme:footer-start -->
