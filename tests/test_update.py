@@ -118,15 +118,15 @@ def _ensure_ha_stubs() -> None:
 
 _ensure_ha_stubs()
 
-from custom_components.tasmota_fwupdate.hatasmota.update import (
+from custom_components.tasmota_fwupdate.hatasmota.update import (  # noqa: E402
     is_minimal_build,
     is_stock_build,
 )
-from custom_components.tasmota_fwupdate.release_notes import (
+from custom_components.tasmota_fwupdate.release_notes import (  # noqa: E402
     build_release_summary,
     normalize_release_notes,
 )
-from custom_components.tasmota_fwupdate.update import (
+from custom_components.tasmota_fwupdate.update import (  # noqa: E402
     UPDATE_TIMEOUT,
     TasmotaUpdateEntity,
 )
