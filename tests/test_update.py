@@ -43,36 +43,56 @@ def _ensure_ha_stubs() -> None:
     _mod("homeassistant")
     _mod("homeassistant.const", {"Platform": _Platform})
     _mod("homeassistant.components")
-    _mod("homeassistant.components.mqtt", {
-        "async_subscribe_connection_status": MagicMock(return_value=MagicMock()),
-        "is_connected": MagicMock(return_value=True),
-        "ReceiveMessage": object,
-    })
-    _mod("homeassistant.components.update", {
-        "DOMAIN": "update",
-        "UpdateEntity": _UpdateEntity,
-        "UpdateEntityFeature": _UpdateEntityFeature,
-    })
+    _mod(
+        "homeassistant.components.mqtt",
+        {
+            "async_subscribe_connection_status": MagicMock(return_value=MagicMock()),
+            "is_connected": MagicMock(return_value=True),
+            "ReceiveMessage": object,
+        },
+    )
+    _mod(
+        "homeassistant.components.update",
+        {
+            "DOMAIN": "update",
+            "UpdateEntity": _UpdateEntity,
+            "UpdateEntityFeature": _UpdateEntityFeature,
+        },
+    )
     _mod("homeassistant.config_entries", {"ConfigEntry": object})
-    _mod("homeassistant.core", {
-        "CALLBACK_TYPE": object,
-        "HomeAssistant": object,
-        "callback": lambda fn: fn,
-    })
+    _mod(
+        "homeassistant.core",
+        {
+            "CALLBACK_TYPE": object,
+            "HomeAssistant": object,
+            "callback": lambda fn: fn,
+        },
+    )
     _mod("homeassistant.helpers")
-    _mod("homeassistant.helpers.aiohttp_client", {"async_get_clientsession": MagicMock()})
-    _mod("homeassistant.helpers.device_registry", {
-        "CONNECTION_NETWORK_MAC": "mac",
-        "DeviceInfo": dict,
-    })
-    _mod("homeassistant.helpers.dispatcher", {
-        "async_dispatcher_connect": MagicMock(return_value=MagicMock()),
-        "async_dispatcher_send": MagicMock(),
-    })
+    _mod(
+        "homeassistant.helpers.aiohttp_client", {"async_get_clientsession": MagicMock()}
+    )
+    _mod(
+        "homeassistant.helpers.device_registry",
+        {
+            "CONNECTION_NETWORK_MAC": "mac",
+            "DeviceInfo": dict,
+        },
+    )
+    _mod(
+        "homeassistant.helpers.dispatcher",
+        {
+            "async_dispatcher_connect": MagicMock(return_value=MagicMock()),
+            "async_dispatcher_send": MagicMock(),
+        },
+    )
     _mod("homeassistant.helpers.entity", {"Entity": _Entity})
-    _mod("homeassistant.helpers.entity_platform", {
-        "AddConfigEntryEntitiesCallback": object,
-    })
+    _mod(
+        "homeassistant.helpers.entity_platform",
+        {
+            "AddConfigEntryEntitiesCallback": object,
+        },
+    )
     _mod("homeassistant.helpers.event", {"async_track_time_interval": MagicMock()})
     _mod("homeassistant.util")
     _mod("homeassistant.util.dt", {"utcnow": lambda: datetime.now(UTC)})
@@ -84,15 +104,16 @@ def _ensure_ha_stubs() -> None:
     cc_pkg = _mod("custom_components")
     cc_pkg.__path__ = [str(Path(root) / "custom_components")]
     tf_pkg = _mod("custom_components.tasmota_fwupdate")
-    tf_pkg.__path__ = [
-        str(Path(root) / "custom_components" / "tasmota_fwupdate")
-    ]
-    _mod("custom_components.tasmota_fwupdate.discovery", {
-        "TASMOTA_DISCOVERY_ENTITY_NEW": "tasmota_new_{}",
-        "TASMOTA_DISCOVERY_ENTITY_UPDATED": "tasmota_updated_{}_{}",
-        "clear_discovery_hash": MagicMock(),
-        "set_discovery_hash": MagicMock(),
-    })
+    tf_pkg.__path__ = [str(Path(root) / "custom_components" / "tasmota_fwupdate")]
+    _mod(
+        "custom_components.tasmota_fwupdate.discovery",
+        {
+            "TASMOTA_DISCOVERY_ENTITY_NEW": "tasmota_new_{}",
+            "TASMOTA_DISCOVERY_ENTITY_UPDATED": "tasmota_updated_{}_{}",
+            "clear_discovery_hash": MagicMock(),
+            "set_discovery_hash": MagicMock(),
+        },
+    )
 
 
 _ensure_ha_stubs()

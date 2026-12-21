@@ -178,8 +178,9 @@ export const haControlStyles = css`
   }
   .ha-drawer {
     width: 100%;
-    max-height: 84vh;
+    max-height: 88dvh;
     overflow-y: auto;
+    overscroll-behavior: contain;
     border-radius: 20px 20px 0 0;
     background: var(--ha-ui-glass-elevated);
     border-top: 1px solid var(--ha-ui-glass-border);
@@ -266,6 +267,7 @@ export function renderSearchFilterBar(opts: SearchFilterBarOptions): TemplateRes
               ${opts.chips.map(
                 (c) => html`
                   <button
+                    type="button"
                     class="ha-chip ${opts.activeChip === c.id ? "active" : ""}"
                     @click=${() => opts.onChipChange?.(c.id)}
                   >

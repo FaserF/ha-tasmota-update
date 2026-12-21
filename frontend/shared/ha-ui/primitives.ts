@@ -6,7 +6,8 @@ export type HaStatusTone = "pos" | "neg" | "warn" | "accent" | "neutral";
  * Shared glassmorphic cards, pills, hero surfaces, modals, and skeleton loaders.
  */
 export const haUiPrimitiveStyles = css`
-  .ha-glass-card {
+  .ha-glass-card,
+  .ha-ui-card {
     background: var(--ha-ui-glass-bg);
     border: 1px solid var(--ha-ui-glass-border);
     border-radius: var(--card-radius, 14px);
@@ -22,9 +23,16 @@ export const haUiPrimitiveStyles = css`
       box-shadow 180ms ease;
   }
 
-  .ha-glass-card.interactive:hover {
-    border-color: color-mix(in srgb, var(--accent) 42%, var(--ha-ui-glass-border));
-    transform: translate3d(0, -1px, 0);
+  .ha-glass-card.interactive:hover,
+  .ha-ui-card.interactive:hover {
+    border-color: color-mix(in srgb, var(--accent) 44%, var(--ha-ui-glass-border));
+    box-shadow: var(--ha-ui-glass-highlight), var(--ha-ui-shadow-float);
+    transform: translate3d(0, -2px, 0);
+  }
+
+  .ha-glass-card.interactive:active,
+  .ha-ui-card.interactive:active {
+    transform: translate3d(0, 0, 0) scale(0.985);
   }
 
   .ha-hero-card {

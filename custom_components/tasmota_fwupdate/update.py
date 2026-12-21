@@ -493,7 +493,11 @@ class TasmotaUpdateEntity(
                 self._update_stage, self._update_status, self._update_percentage = (
                     self._compute_progress_estimate()
                 )
-                _LOGGER.info("Tasmota '%s' booted minimal image (%s); continuing OTA", self.entity_id, version)
+                _LOGGER.info(
+                    "Tasmota '%s' booted minimal image (%s); continuing OTA",
+                    self.entity_id,
+                    version,
+                )
                 self.async_write_ha_state()
                 return
             elif new_version and new_version != self._version_before_update:
@@ -534,7 +538,11 @@ class TasmotaUpdateEntity(
                 )
             elif new_version:
                 next_target, url = self._get_next_upgrade_target()
-                if next_target and url is None and next_target != self._attr_latest_version:
+                if (
+                    next_target
+                    and url is None
+                    and next_target != self._attr_latest_version
+                ):
                     self._unsupported_reason = (
                         f"Your current firmware ({new_version}) is too old for automatic OTA updates. "
                         f"Manual upgrade to at least version {next_target} required."

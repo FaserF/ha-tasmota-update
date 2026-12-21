@@ -7,6 +7,8 @@ frontend:
     show_in_sidebar: false
 type: ha-integration
 deprecated: false
+keep_local_workflows:
+  - build.yml
 ha_integration:
   domain: tasmota_fwupdate
 pages:

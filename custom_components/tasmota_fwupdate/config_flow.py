@@ -18,6 +18,7 @@ from .const import CONF_DISCOVERY_PREFIX, DEFAULT_PREFIX, DOMAIN
 
 class FlowHandler(BaseConfigFlow, domain=DOMAIN):  # type: ignore
     """Handle a config flow."""
+
     PRIVACY_STEP_ENABLED = False
 
     VERSION = 1
@@ -98,6 +99,8 @@ class FlowHandler(BaseConfigFlow, domain=DOMAIN):  # type: ignore
         data = {CONF_DISCOVERY_PREFIX: self._prefix}
 
         if user_input is not None:
-            return await self.async_finish_with_privacy(title="Tasmota Firmware Update", data=data)
+            return await self.async_finish_with_privacy(
+                title="Tasmota Firmware Update", data=data
+            )
 
         return self.async_show_form(step_id="confirm")

@@ -5,6 +5,7 @@ export {
   renderHaTopBar,
   renderThemeSwitcher,
   resolveInitialPanelRoute,
+  ScrollChromeController,
   syncHostFaserfTheme,
   syncPanelUrl,
   toggleHaSidebar,
@@ -12,4 +13,5 @@ export {
   type HaInitialPanelRoute,
   type HaNavItem,
   type HaTopBarOptions,
+  type ScrollChromeOptions,
 } from "./ha-ui/panel-shell/index";

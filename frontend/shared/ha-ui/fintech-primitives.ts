@@ -410,3 +410,61 @@ export function renderPullToRefreshBar(opts: {
     </div>
   `;
 }
+
+export interface SilentRefreshOptions {
+  intervalMs: number;
+  load: (silent: boolean) => Promise<void>;
+  onStateChange?: () => void;
+  pauseWhenHidden?: boolean;
+}
+
+/**
+ * Background polling controller for Lit panels that avoids scroll jumps.
+ * Shows loading state only on the first empty load; subsequent ticks run with `silent = true`.
+ */
+export class SilentRefreshController {
+  busy = false;
+  hasLoaded = false;
+  lastUpdated = "";
+  private _timer: number | null = null;
+  private _inFlight = false;
+  private readonly _opts: SilentRefreshOptions;
+
+  constructor(opts: SilentRefreshOptions) {
+    this._opts = opts;
+  }
+
+  start(): void {
+    this.stop();
+    void this.refresh(!this.hasLoaded ? false : true);
+    if (this._opts.intervalMs > 0) {
+      this._timer = globalThis.window.setInterval(() => {
+        if (this._opts.pauseWhenHidden !== false && globalThis.document?.hidden) return;
+        void this.refresh(true);
+      }, this._opts.intervalMs);
+    }
+  }
+
+  stop(): void {
+    if (this._timer !== null) {
+      globalThis.window.clearInterval(this._timer);
+      this._timer = null;
+    }
+  }
+
+  async refresh(silent = true): Promise<void> {
+    if (this._inFlight) return;
+    this._inFlight = true;
+    this.busy = true;
+    if (!silent) this._opts.onStateChange?.();
+    try {
+      await this._opts.load(silent);
+      this.hasLoaded = true;
+      this.lastUpdated = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    } finally {
+      this._inFlight = false;
+      this.busy = false;
+      this._opts.onStateChange?.();
+    }
+  }
+}

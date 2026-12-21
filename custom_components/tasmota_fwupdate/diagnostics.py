@@ -35,7 +35,6 @@ TO_REDACT = {
 ISSUE_KEYS_TO_REDACT = {"mac", "topic"}
 
 
-
 def _anonymize_mac(mac: str) -> str:
     """Anonymize MAC address keeping only the manufacturer prefix / generic structure."""
     if not mac or len(mac) < 6:
