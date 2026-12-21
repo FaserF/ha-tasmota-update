@@ -12,7 +12,11 @@ from homeassistant.components.mqtt import valid_subscribe_topic
 from homeassistant.config_entries import ConfigFlowResult
 from homeassistant.helpers.service_info.mqtt import MqttServiceInfo
 
-from .config_flow_base import BaseConfigFlow
+from .config_flow_base import (
+    BaseConfigFlow,
+    BaseOptionsFlow,
+    build_text_selector,
+)
 from .const import CONF_DISCOVERY_PREFIX, DEFAULT_PREFIX, DOMAIN
 
 
@@ -104,3 +108,60 @@ class FlowHandler(BaseConfigFlow, domain=DOMAIN):  # type: ignore
             )
 
         return self.async_show_form(step_id="confirm")
+
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Reconfigure Tasmota MQTT discovery prefix."""
+        errors: dict[str, str] = {}
+        entry = self._get_reconfigure_entry()
+        if user_input is not None:
+            prefix = str(user_input[CONF_DISCOVERY_PREFIX]).removesuffix("/#")
+            try:
+                valid_subscribe_topic(f"{prefix}/#")
+            except vol.Invalid:
+                errors["base"] = "invalid_discovery_topic"
+            else:
+                return await self.async_reconfigure_entry({CONF_DISCOVERY_PREFIX: prefix})
+        schema = vol.Schema(
+            {
+                vol.Optional(
+                    CONF_DISCOVERY_PREFIX,
+                    default=entry.data.get(CONF_DISCOVERY_PREFIX, DEFAULT_PREFIX),
+                ): build_text_selector()
+            }
+        )
+        return self.async_show_form(step_id="reconfigure", data_schema=schema, errors=errors)
+
+    @staticmethod
+    def async_get_options_flow(config_entry: Any) -> BaseOptionsFlow:
+        """Return options flow."""
+        return TasmotaOptionsFlow()
+
+
+class TasmotaOptionsFlow(BaseOptionsFlow):
+    """Options flow for Tasmota Firmware Update."""
+
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Update discovery prefix or runtime tuning."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            prefix = str(user_input.get(CONF_DISCOVERY_PREFIX, DEFAULT_PREFIX)).removesuffix("/#")
+            try:
+                valid_subscribe_topic(f"{prefix}/#")
+            except vol.Invalid:
+                errors["base"] = "invalid_discovery_topic"
+            else:
+                user_input[CONF_DISCOVERY_PREFIX] = prefix
+                return self.async_save_options(user_input)
+        schema = vol.Schema(
+            {
+                vol.Optional(
+                    CONF_DISCOVERY_PREFIX,
+                    default=self.get_option(CONF_DISCOVERY_PREFIX, DEFAULT_PREFIX),
+                ): build_text_selector()
+            }
+        )
+        return self.async_show_form(step_id="init", data_schema=schema, errors=errors)

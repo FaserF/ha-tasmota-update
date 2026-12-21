@@ -5,7 +5,7 @@
         "data": {
           "discovery_prefix": "Discovery prefix"
         },
-        "description": "Specify the Tasmota discovery prefix.\n\n⚠️ **Important Note on OTA Updates:**\nFirmware updates always carry inherent risks due to device hardware constraints (such as limited flash memory on ESP8266/ESP8285 devices, power interruptions, or network conditions). It is strongly recommended to test updates on a single device first before updating all devices in bulk. Failed updates or safeboot states on individual devices are typically caused by hardware/network/flash constraints during Tasmota's internal OTA process and do not indicate a bug in this integration.",
+        "description": "{start_banner}\n\nSpecify the Tasmota discovery prefix.\n\n⚠️ **Important Note on OTA Updates:**\nFirmware updates always carry inherent risks due to device hardware constraints (such as limited flash memory on ESP8266/ESP8285 devices, power interruptions, or network conditions). It is strongly recommended to test updates on a single device first before updating all devices in bulk. Failed updates or safeboot states on individual devices are typically caused by hardware/network/flash constraints during Tasmota's internal OTA process and do not indicate a bug in this integration.",
         "title": "Tasmota Firmware Update"
       },
       "config": {
@@ -24,16 +24,27 @@
       "invalid_discovery_topic": "Invalid discovery topic",
       "cannot_connect": "Failed to connect. Please check host, network, or service availability.",
       "invalid_auth": "Invalid authentication credentials.",
-      "unknown": "Unexpected error occurred."
+      "unknown": "Unexpected error occurred.",
+      "timeout": "Connection timed out. Please try again.",
+      "invalid_url": "Invalid URL format.",
+      "no_results": "No matching results found. Please adjust your search."
     },
     "abort": {
       "already_configured": "Service is already configured",
       "invalid_discovery_info": "Invalid discovery information",
       "invalid_discovery_prefix": "Invalid discovery prefix",
-      "single_instance_allowed": "Only a single configuration of Tasmota Firmware Update is allowed."
+      "single_instance_allowed": "Only a single configuration of Tasmota Firmware Update is allowed.",
+      "reauth_successful": "Re-authentication succeeded.",
+      "reconfigure_successful": "Configuration updated successfully.",
+      "unknown": "Unexpected error occurred."
     },
     "progress": {
-      "connecting": "Connecting and validating configuration..."
+      "connecting": "Connecting and validating configuration...",
+      "discovering": "Searching for local services and devices...",
+      "searching": "Searching available entries...",
+      "validating": "Validating credentials and fetching metadata...",
+      "authenticating": "Authenticating with service...",
+      "loading": "Loading options and service capabilities..."
     }
   },
   "title": "Tasmota Firmware Update",
