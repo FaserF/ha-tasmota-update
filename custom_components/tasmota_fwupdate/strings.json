@@ -24,16 +24,27 @@
       "invalid_discovery_topic": "Invalid discovery topic",
       "cannot_connect": "Failed to connect. Please check host, network, or service availability.",
       "invalid_auth": "Invalid authentication credentials.",
-      "unknown": "Unexpected error occurred."
+      "unknown": "Unexpected error occurred.",
+      "timeout": "Connection timed out. Please try again.",
+      "invalid_url": "Invalid URL format.",
+      "no_results": "No matching results found. Please adjust your search."
     },
     "abort": {
       "already_configured": "Service is already configured",
       "invalid_discovery_info": "Invalid discovery information",
       "invalid_discovery_prefix": "Invalid discovery prefix",
-      "single_instance_allowed": "Only a single configuration of Tasmota Firmware Update is allowed."
+      "single_instance_allowed": "Only a single configuration of Tasmota Firmware Update is allowed.",
+      "reauth_successful": "Re-authentication succeeded.",
+      "reconfigure_successful": "Configuration updated successfully.",
+      "unknown": "Unexpected error occurred."
     },
     "progress": {
-      "connecting": "Connecting and validating configuration..."
+      "connecting": "Connecting and validating configuration...",
+      "discovering": "Searching for local services and devices...",
+      "searching": "Searching available entries...",
+      "validating": "Validating credentials and fetching metadata...",
+      "authenticating": "Authenticating with service...",
+      "loading": "Loading options and service capabilities..."
     }
   },
   "title": "Tasmota Firmware Update",

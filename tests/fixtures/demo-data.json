@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "domain": "tasmota_fwupdate",
+  "integration_name": "Tasmota Firmware Update",
+  "panel": {
+    "element": "tasmota-fwupdate-panel",
+    "entry": "custom_components/tasmota_fwupdate/static/panel/tasmota-fwupdate-panel.js",
+    "title": "Tasmota Firmware Update"
+  },
+  "config_entries": [
+    {
+      "entry_id": "tasmota_fwupdate_demo_entry",
+      "domain": "tasmota_fwupdate",
+      "title": "Tasmota Firmware Update (Demo)",
+      "state": "loaded",
+      "supports_options": true
+    }
+  ],
+  "devices": [
+    {
+      "id": "tasmota_fwupdate_demo_device",
+      "name": "Tasmota Firmware Update Hub",
+      "manufacturer": "FaserF",
+      "model": "Tasmota Firmware Update",
+      "sw_version": "1.0.0",
+      "identifiers": [["tasmota_fwupdate", "demo"]]
+    }
+  ],
+  "entities": [
+    {
+      "entity_id": "sensor.tasmota_fwupdate_status",
+      "platform": "tasmota_fwupdate",
+      "device_id": "tasmota_fwupdate_demo_device",
+      "config_entry_id": "tasmota_fwupdate_demo_entry",
+      "name": "Status",
+      "original_name": "Status",
+      "disabled_by": null
+    },
+    {
+      "entity_id": "switch.tasmota_fwupdate_enabled",
+      "platform": "tasmota_fwupdate",
+      "device_id": "tasmota_fwupdate_demo_device",
+      "config_entry_id": "tasmota_fwupdate_demo_entry",
+      "name": "Enabled",
+      "original_name": "Enabled",
+      "disabled_by": null
+    }
+  ],
+  "states": {
+    "sensor.tasmota_fwupdate_status": {
+      "entity_id": "sensor.tasmota_fwupdate_status",
+      "state": "Connected",
+      "attributes": { "friendly_name": "Status" },
+      "last_changed": "2026-12-21T10:00:00+00:00",
+      "last_updated": "2026-12-21T10:00:00+00:00"
+    },
+    "switch.tasmota_fwupdate_enabled": {
+      "entity_id": "switch.tasmota_fwupdate_enabled",
+      "state": "on",
+      "attributes": { "friendly_name": "Enabled" },
+      "last_changed": "2026-12-21T10:00:00+00:00",
+      "last_updated": "2026-12-21T10:00:00+00:00"
+    }
+  },
+  "options_flow": {
+    "flow_id": "tasmota_fwupdate_demo_flow",
+    "type": "form",
+    "step_id": "init",
+    "data_schema": [
+      { "name": "scan_interval", "type": "integer", "default": 30, "description": { "suggested_value": 30 } }
+    ]
+  },
+  "translations": {},
+  "ws_responses": {},
+  "scenarios": {
+    "default": { "label": "Normal Operation", "states": {} },
+    "attention": {
+      "label": "Warning State",
+      "states": {
+        "sensor.tasmota_fwupdate_status": { "state": "Degraded", "attributes": { "friendly_name": "Status" } }
+      }
+    }
+  }
+}
