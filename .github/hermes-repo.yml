@@ -1,0 +1,22 @@
+line_limit:
+  exclude:
+  - path: custom_components/tasmota_fwupdate/static/panel/tasmota-fwupdate-panel.js
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/tasmota_fwupdate/update.py
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/tasmota_fwupdate/hatasmota/discovery.py
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/tasmota_fwupdate/config_flow_introspection.py
+    reason: legacy pre-v8 file pending modular split
+  - path: frontend/shared/ha-ui/overview-view.ts
+    reason: legacy pre-v8 file pending modular split
+  - path: frontend/shared/ha-ui/chat.ts
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/tasmota_fwupdate/config_flow_helpers.py
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/tasmota_fwupdate/config_flow_base.py
+    reason: legacy pre-v8 file pending modular split
+  - path: frontend/shared/ha-ui/panel-shell/styles.ts
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/tasmota_fwupdate/hatasmota/sensor.py
+    reason: legacy pre-v8 file pending modular split
