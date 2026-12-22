@@ -10,7 +10,9 @@ export type LogLevel = "debug" | "info" | "warning" | "error";
 export interface HaLogEntry {
   timestamp?: string | number | Date;
   level: LogLevel;
+  origin?: "frontend" | "backend";
   source?: string;
+  trace_id?: string;
   message: string;
 }
 
@@ -122,7 +124,9 @@ export function renderLogViewer(opts: HaLogViewerOptions): TemplateResult {
                       ${entry.timestamp ? fmtDateTime(entry.timestamp) : "—"}
                     </span>
                     <span style="word-break:break-word;">
+                      ${entry.origin ? html`<span class="ha-log-lvl" style="margin-right:6px;color:var(--faserf-text-muted);">${entry.origin === "frontend" ? "FE" : "BE"}</span>` : null}
                       ${entry.source ? html`<strong style="color:var(--faserf-accent-text);">[${entry.source}]</strong> ` : null}
+                      ${entry.trace_id ? html`<span style="margin-right:6px;color:var(--faserf-text-muted);">(${entry.trace_id})</span>` : null}
                       ${entry.message}
                     </span>
                   </div>
