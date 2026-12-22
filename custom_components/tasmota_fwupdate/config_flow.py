@@ -122,7 +122,9 @@ class FlowHandler(BaseConfigFlow, domain=DOMAIN):  # type: ignore
             except vol.Invalid:
                 errors["base"] = "invalid_discovery_topic"
             else:
-                return await self.async_reconfigure_entry({CONF_DISCOVERY_PREFIX: prefix})
+                return await self.async_reconfigure_entry(
+                    {CONF_DISCOVERY_PREFIX: prefix}
+                )
         schema = vol.Schema(
             {
                 vol.Optional(
@@ -131,7 +133,9 @@ class FlowHandler(BaseConfigFlow, domain=DOMAIN):  # type: ignore
                 ): build_text_selector()
             }
         )
-        return self.async_show_form(step_id="reconfigure", data_schema=schema, errors=errors)
+        return self.async_show_form(
+            step_id="reconfigure", data_schema=schema, errors=errors
+        )
 
     @staticmethod
     def async_get_options_flow(config_entry: Any) -> BaseOptionsFlow:
@@ -148,7 +152,9 @@ class TasmotaOptionsFlow(BaseOptionsFlow):
         """Update discovery prefix or runtime tuning."""
         errors: dict[str, str] = {}
         if user_input is not None:
-            prefix = str(user_input.get(CONF_DISCOVERY_PREFIX, DEFAULT_PREFIX)).removesuffix("/#")
+            prefix = str(
+                user_input.get(CONF_DISCOVERY_PREFIX, DEFAULT_PREFIX)
+            ).removesuffix("/#")
             try:
                 valid_subscribe_topic(f"{prefix}/#")
             except vol.Invalid:
