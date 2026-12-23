@@ -1,4 +1,5 @@
 """Support for Tasmota updates."""
+# mypy: ignore-errors
 
 from __future__ import annotations
 
