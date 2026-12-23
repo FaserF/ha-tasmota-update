@@ -6,10 +6,11 @@ authors = [
     {name = "FaserF", email = "github@fabiseitz.de"}
 ]
 readme = "README.md"
-requires-python = "==3.15.3"
+requires-python = ">=3.13"
 
 [tool.ruff]
 extend = ".github/faserf/ruff.toml"
+target-version = "py313"
 
 [tool.mypy]
 explicit_package_bases = true
