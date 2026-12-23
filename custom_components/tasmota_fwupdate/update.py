@@ -263,8 +263,8 @@ class TasmotaUpdateEntity(
             | UpdateEntityFeature.RELEASE_NOTES
         )
         self._attr_title = "Tasmota"
-        self._attr_installed_version: str | None = None
-        self._installed_version_raw: str | None = None
+        self._attr_installed_version: str | None = None  # type: ignore[assignment]
+        self._installed_version_raw: str | None = None  # type: ignore[assignment]
         self._attr_latest_version = _release_cache.get("version")
         self._attr_release_url = _release_cache.get("release_url")
         self._attr_release_summary = _release_cache.get("release_summary")
