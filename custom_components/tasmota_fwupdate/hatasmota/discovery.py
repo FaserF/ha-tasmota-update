@@ -4,13 +4,10 @@ from __future__ import annotations
 
 import json
 import logging
-from itertools import chain
 
 import voluptuous as vol
 
 from . import config_validation as cv
-from .button import TasmotaButtonTrigger, TasmotaButtonTriggerConfig
-from .camera import TasmotaCamera, TasmotaCameraConfig
 from .const import (
     CONF_BATTERY,
     CONF_BUTTON,
@@ -25,9 +22,7 @@ from .const import (
     CONF_LIGHT_SUBTYPE,
     CONF_LINK_RGB_CT,
     CONF_MAC,
-    CONF_MANUFACTURER,
     CONF_MODEL,
-    CONF_NAME,
     CONF_OFFLINE,
     CONF_ONLINE,
     CONF_OPTIONS,
@@ -55,32 +50,14 @@ from .const import (
     OPTION_PWM_MULTI_CHANNELS,
     OPTION_REDUCED_CT_RANGE,
     OPTION_SHUTTER_MODE,
-    RL_LIGHT,
-    RL_RELAY,
-    RL_SHUTTER,
 )
-from .entity import TasmotaEntity, TasmotaEntityConfig
-from .fan import TasmotaFan, TasmotaFanConfig
-from .light import TasmotaLight, TasmotaLightConfig
 from .models import (
     DeviceDiscoveredCallback,
     DiscoveryHashType,
     SensorsDiscoveredCallback,
-    TasmotaDeviceConfig,
 )
 from .mqtt import ReceiveMessage, TasmotaMQTTClient
-from .relay import TasmotaRelay, TasmotaRelayConfig
-from .sensor import TasmotaBaseSensorConfig, TasmotaSensor, get_sensor_entities
-from .shutter import TasmotaShutter, TasmotaShutterConfig
-from .status_sensor import TasmotaStatusSensor, TasmotaStatusSensorConfig
-from .switch import (
-    TasmotaSwitch,
-    TasmotaSwitchConfig,
-    TasmotaSwitchTrigger,
-    TasmotaSwitchTriggerConfig,
-)
-from .trigger import TasmotaTrigger, TasmotaTriggerConfig
-from .update import TasmotaUpdate, TasmotaUpdateConfig
+from .sensor import TasmotaBaseSensorConfig, get_sensor_entities
 from .utils import discovery_topic_get_mac, discovery_topic_is_device_config
 
 TASMOTA_OPTIONS_SCHEMA = vol.Schema(
@@ -299,310 +276,23 @@ class TasmotaDiscovery:
         if sensor_discovery_topic:
             await self._mqtt_client.publish(sensor_discovery_topic, "", retain=True)
 
-
-def get_device_config_helper(discovery_msg: dict) -> TasmotaDeviceConfig:
-    """Generate device configuration."""
-    if not discovery_msg:
-        return {}
-
-    device_config: TasmotaDeviceConfig = {
-        CONF_IP: discovery_msg[CONF_IP],
-        CONF_MAC: discovery_msg[CONF_MAC],
-        CONF_MANUFACTURER: "Tasmota",
-        CONF_MODEL: discovery_msg[CONF_MODEL],
-        CONF_NAME: discovery_msg[CONF_DEVICENAME],
-        CONF_SW_VERSION: discovery_msg[CONF_SW_VERSION],
-    }
-    return device_config
-
-
-def get_device_config(discovery_msg: dict) -> TasmotaDeviceConfig:
-    """Generate device configuration."""
-    return get_device_config_helper(discovery_msg)
-
-
-def get_binary_sensor_entities(
-    discovery_msg: dict,
-) -> list[tuple[TasmotaSwitchConfig | None, DiscoveryHashType]]:
-    """Generate binary sensor configuration."""
-    entities: list[tuple[TasmotaSwitchConfig | None, DiscoveryHashType]] = []
-    for idx, value in enumerate(discovery_msg[CONF_SWITCH]):
-        entity = None
-        discovery_hash = (discovery_msg[CONF_MAC], "binary_sensor", "switch", idx)
-        if value:
-            entity = TasmotaSwitchConfig.from_discovery_message(
-                discovery_msg, idx, "binary_sensor"
-            )
-        entities.append((entity, discovery_hash))
-
-    return entities
-
-
-def get_camera_entities(
-    discovery_msg: dict,
-) -> list[tuple[TasmotaCameraConfig | None, DiscoveryHashType]]:
-    """Generate camera configuration."""
-    camera_entities: list[tuple[TasmotaCameraConfig | None, DiscoveryHashType]] = []
-
-    entity = None
-    discovery_hash = (discovery_msg[CONF_MAC], "camera", "camera", 0)
-    if CONF_CAM in discovery_msg and discovery_msg[CONF_CAM]:
-        entity = TasmotaCameraConfig.from_discovery_message(discovery_msg, "camera")
-    camera_entities.append((entity, discovery_hash))
-
-    return camera_entities
-
-
-def get_cover_entities(
-    discovery_msg: dict,
-) -> list[tuple[TasmotaShutterConfig | None, DiscoveryHashType]]:
-    """Generate cover configuration."""
-    relays = discovery_msg[CONF_RELAY]
-    shutter_entities: list[tuple[TasmotaShutterConfig | None, DiscoveryHashType]] = []
-    shutter_indices = []
-
-    # Tasmota supports up to 16 shutters, each shutter is assigned two consecutive relays
-    for idx, value in enumerate(chain(relays, [-1])):
-        if idx - 1 in shutter_indices:
-            # This is the 2nd half of a pair, skip
-            continue
-
-        if value == RL_SHUTTER:
-            if relays[idx + 1] == RL_SHUTTER:
-                shutter_indices.append(idx)
-                _LOGGER.debug("Found shutter pair %s + %s", idx, idx + 1)
-            else:
-                # The 2nd half of the pair is missing, abort
-                _LOGGER.error(
-                    "Invalid shutter configuration, relay %s is shutter but %s is not",
-                    idx + 1,
-                    idx + 2,
-                )
-                shutter_indices = []
-                break
-
-    # pad / truncate the shutter index list to 16
-    shutter_indices = shutter_indices[:16] + [-1] * (16 - len(shutter_indices))
-
-    for idx, relay_idx in enumerate(shutter_indices):
-        entity = None
-        discovery_hash = (discovery_msg[CONF_MAC], "cover", "shutter", idx)
-        if relay_idx != -1:
-            entity = TasmotaShutterConfig.from_discovery_message(
-                discovery_msg, idx, "cover"
-            )
-        shutter_entities.append((entity, discovery_hash))
-
-    return shutter_entities
-
-
-def get_fan_entities(
-    discovery_msg: dict,
-) -> list[tuple[TasmotaFanConfig | None, DiscoveryHashType]]:
-    """Generate fan configuration."""
-    fan_entities: list[tuple[TasmotaFanConfig | None, DiscoveryHashType]] = []
-
-    entity = None
-    discovery_hash = (discovery_msg[CONF_MAC], "fan", "fan", "ifan")
-    if discovery_msg[CONF_IFAN]:
-        entity = TasmotaFanConfig.from_discovery_message(discovery_msg, "fan")
-    fan_entities.append((entity, discovery_hash))
-
-    return fan_entities
-
-
-def get_switch_entities(
-    discovery_msg: dict,
-) -> list[tuple[TasmotaRelayConfig | None, DiscoveryHashType]]:
-    """Generate switch configuration."""
-    force_light = discovery_msg[CONF_OPTIONS][OPTION_HASS_LIGHT] == 1
-    switch_entities: list[tuple[TasmotaRelayConfig | None, DiscoveryHashType]] = []
-    for idx, value in enumerate(discovery_msg[CONF_RELAY]):
-        entity = None
-        discovery_hash = (discovery_msg[CONF_MAC], "switch", "relay", idx)
-        if value == RL_RELAY and not force_light:
-            entity = TasmotaRelayConfig.from_discovery_message(
-                discovery_msg, idx, "switch"
-            )
-        switch_entities.append((entity, discovery_hash))
-
-    return switch_entities
-
-
-def get_light_entities(
-    discovery_msg: dict,
-) -> list[tuple[TasmotaLightConfig | TasmotaRelayConfig | None, DiscoveryHashType]]:
-    """Generate light configuration."""
-    entity: TasmotaLightConfig | TasmotaRelayConfig | None
-    force_light = discovery_msg[CONF_OPTIONS][OPTION_HASS_LIGHT] == 1
-    light_entities: list[
-        tuple[TasmotaLightConfig | TasmotaRelayConfig | None, DiscoveryHashType]
-    ] = []
-    relays = list(discovery_msg[CONF_RELAY])
-
-    if discovery_msg[CONF_IFAN] and relays[0] == RL_LIGHT:
-        # Special case for iFan: Single, non dimmable light
-        relays[0] = RL_RELAY
-
-    for idx, value in enumerate(relays):
-        entity = None
-        discovery_hash = (discovery_msg[CONF_MAC], "light", "light", idx)
-        if value == RL_LIGHT:
-            entity = TasmotaLightConfig.from_discovery_message(
-                discovery_msg, idx, "light"
-            )
-        light_entities.append((entity, discovery_hash))
-    for idx, value in enumerate(relays):
-        entity = None
-        discovery_hash = (discovery_msg[CONF_MAC], "light", "relay", idx)
-        if value == RL_RELAY:
-            if force_light or (discovery_msg[CONF_IFAN] and idx == 0):
-                entity = TasmotaRelayConfig.from_discovery_message(
-                    discovery_msg, idx, "light"
-                )
-        light_entities.append((entity, discovery_hash))
-
-    return light_entities
-
-
-def get_status_sensor_entities(
-    discovery_msg: dict,
-) -> list[tuple[TasmotaStatusSensorConfig, DiscoveryHashType]]:
-    """Generate Status sensors."""
-    status_sensor_entities: list[
-        tuple[TasmotaStatusSensorConfig, DiscoveryHashType]
-    ] = []
-
-    entities = TasmotaStatusSensorConfig.from_discovery_message(
-        discovery_msg, "status_sensor"
-    )
-    for entity in entities:
-        discovery_hash = (
-            discovery_msg[CONF_MAC],
-            "status_sensor",
-            "status_sensor",
-            entity.sensor,
-        )
-        status_sensor_entities.append((entity, discovery_hash))
-
-    return status_sensor_entities
-
-
-def get_update_entities(
-    discovery_msg: dict,
-) -> list[tuple[TasmotaUpdateConfig, DiscoveryHashType]]:
-    """Generate Update sensors."""
-    update_entities: list[tuple[TasmotaUpdateConfig, DiscoveryHashType]] = []
-
-    entity = TasmotaUpdateConfig.from_discovery_message(discovery_msg)
-    discovery_hash = (
-        discovery_msg[CONF_MAC],
-        "update",
-        "update",
-        "firmware",
-    )
-    update_entities.append((entity, discovery_hash))
-
-    return update_entities
-
-
-def get_entities_for_platform(
-    discovery_msg: dict, platform: str
-) -> list[tuple[TasmotaEntityConfig | None, DiscoveryHashType]]:
-    """Generate configuration for the given platform."""
-    entities: list[tuple[TasmotaEntityConfig | None, DiscoveryHashType]] = []
-    if platform == "binary_sensor":
-        entities.extend(get_binary_sensor_entities(discovery_msg))
-    elif platform == "camera":
-        entities.extend(get_camera_entities(discovery_msg))
-    elif platform == "cover":
-        entities.extend(get_cover_entities(discovery_msg))
-    elif platform == "fan":
-        entities.extend(get_fan_entities(discovery_msg))
-    elif platform == "light":
-        entities.extend(get_light_entities(discovery_msg))
-    elif platform == "sensor":
-        entities.extend(get_status_sensor_entities(discovery_msg))
-    elif platform == "switch":
-        entities.extend(get_switch_entities(discovery_msg))
-    elif platform == "update":
-        entities.extend(get_update_entities(discovery_msg))
-    return entities
-
-
-def has_entities_with_platform(discovery_msg: dict, platform: str) -> bool:
-    """Return True if any entity for given platform is enabled."""
-    entities = get_entities_for_platform(discovery_msg, platform)
-    return any(x is not None for (x, _) in entities)
-
-
-def get_entity(
-    config: TasmotaEntityConfig, mqtt_client: TasmotaMQTTClient
-) -> TasmotaEntity | None:
-    """Create entity for the given platform."""
-    platform = config.platform
-    if platform == "binary_sensor":
-        return TasmotaSwitch(config=config, mqtt_client=mqtt_client)
-    if platform == "camera":
-        return TasmotaCamera(config=config, mqtt_client=mqtt_client)
-    if platform == "cover":
-        return TasmotaShutter(config=config, mqtt_client=mqtt_client)
-    if platform == "fan":
-        return TasmotaFan(config=config, mqtt_client=mqtt_client)
-    if platform == "light":
-        return TasmotaLight(config=config, mqtt_client=mqtt_client)
-    if platform == "sensor":
-        return TasmotaSensor(config=config, mqtt_client=mqtt_client)
-    if platform == "status_sensor":
-        return TasmotaStatusSensor(config=config, mqtt_client=mqtt_client)
-    if platform == "switch":
-        return TasmotaRelay(config=config, mqtt_client=mqtt_client)
-    if platform == "update":
-        return TasmotaUpdate(config=config, mqtt_client=mqtt_client)
-    return None
-
-
-def get_button_triggers(discovery_msg: dict) -> list[TasmotaButtonTriggerConfig]:
-    """Generate binary sensor configuration."""
-    triggers = []
-    for idx, _ in enumerate(discovery_msg[CONF_BUTTON]):
-        trigger = TasmotaButtonTriggerConfig.from_discovery_message(discovery_msg, idx)
-        triggers.extend(trigger)
-
-    return triggers
-
-
-def get_switch_triggers(discovery_msg: dict) -> list[TasmotaSwitchTriggerConfig]:
-    """Generate binary sensor configuration."""
-    triggers = []
-    for idx, _ in enumerate(discovery_msg[CONF_SWITCH]):
-        trigger = TasmotaSwitchTriggerConfig.from_discovery_message(discovery_msg, idx)
-        triggers.extend(trigger)
-
-    return triggers
-
-
-def get_triggers(discovery_msg: dict) -> list[TasmotaTriggerConfig]:
-    """Generate trigger configurations."""
-    triggers: list[TasmotaTriggerConfig] = []
-    if CONF_BUTTON in discovery_msg:
-        triggers.extend(get_button_triggers(discovery_msg))
-    if CONF_SWITCH in discovery_msg:
-        triggers.extend(get_switch_triggers(discovery_msg))
-    return triggers
-
-
-def get_trigger(
-    config: TasmotaTriggerConfig, mqtt_client: TasmotaMQTTClient
-) -> TasmotaTrigger | None:
-    """Create entity for the given platform."""
-    if config.source == "button":
-        return TasmotaButtonTrigger(config=config, mqtt_client=mqtt_client)
-    if config.source == "switch":
-        return TasmotaSwitchTrigger(config=config, mqtt_client=mqtt_client)
-    return None
-
-
-def unique_id_from_hash(discovery_hash: DiscoveryHashType) -> str:
-    """Generate unique_id from discovery_hash."""
-    return "_".join(discovery_hash[0:3] + (str(discovery_hash[3]),))
+from .discovery_entities import (  # noqa: E402,F401
+    get_binary_sensor_entities,
+    get_button_triggers,
+    get_camera_entities,
+    get_cover_entities,
+    get_device_config,
+    get_device_config_helper,
+    get_entities_for_platform,
+    get_entity,
+    get_fan_entities,
+    get_light_entities,
+    get_status_sensor_entities,
+    get_switch_entities,
+    get_switch_triggers,
+    get_trigger,
+    get_triggers,
+    get_update_entities,
+    has_entities_with_platform,
+    unique_id_from_hash,
+)
