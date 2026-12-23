@@ -61,60 +61,104 @@ _release_cache: dict[str, Any] = {
     "release_url": None,
     "release_summary": None,
     "release_notes": None,
+    "etag": None,
     "last_check": None,
     "rate_limited": False,
 }
 
 
+async def _fetch_latest_version_redirect(
+    session: aiohttp.ClientSession,
+) -> dict[str, Any] | None:
+    """Resolve latest Tasmota release tag via GitHub HTML redirect (no API quota)."""
+    try:
+        async with asyncio.timeout(10):
+            async with session.head(
+                GITHUB_RELEASE_PAGE, allow_redirects=False
+            ) as response:
+                location = response.headers.get("Location", "")
+                if response.status in (301, 302, 303, 307, 308) and "/tag/" in location:
+                    tag = location.rstrip("/").rsplit("/tag/", 1)[-1]
+                    version = tag.lstrip("v")
+                    if version:
+                        _LOGGER.debug(
+                            "Resolved latest Tasmota version via redirect: %s", version
+                        )
+                        return {
+                            "version": version,
+                            "release_url": location,
+                            "release_notes": _release_cache.get("release_notes"),
+                            "release_summary": _release_cache.get("release_summary"),
+                            "rate_limited": False,
+                        }
+    except (TimeoutError, aiohttp.ClientError) as err:
+        _LOGGER.debug("GitHub redirect fallback failed for Tasmota release: %s", err)
+    return None
+
+
 async def _fetch_latest_release(hass: HomeAssistant) -> dict[str, Any] | None:
-    """Fetch the latest Tasmota release info from GitHub.
+    """Fetch the latest Tasmota release info from GitHub with ETag and redirect fallback.
 
     Uses Home Assistant's shared aiohttp session for efficiency and proper cleanup.
     """
     try:
         session = async_get_clientsession(hass)
+        headers: dict[str, str] = {"Accept": "application/vnd.github.v3+json"}
+        if _release_cache.get("etag"):
+            headers["If-None-Match"] = str(_release_cache["etag"])
         async with asyncio.timeout(10):
-            response = await session.get(
-                GITHUB_RELEASES_URL,
-                headers={"Accept": "application/vnd.github.v3+json"},
-            )
-            if response.status == 200:
-                data = await response.json()
-                tag = data.get("tag_name", "")
-                # Strip 'v' prefix if present (e.g., "v14.3.0" -> "14.3.0")
-                version = tag.lstrip("v")
+            async with session.get(GITHUB_RELEASES_URL, headers=headers) as response:
+                if response.status == 304 and _release_cache.get("version"):
+                    _LOGGER.debug("Tasmota release cache unchanged (HTTP 304)")
+                    return {
+                        "version": _release_cache["version"],
+                        "release_url": _release_cache.get("release_url"),
+                        "release_notes": _release_cache.get("release_notes"),
+                        "release_summary": _release_cache.get("release_summary"),
+                        "etag": response.headers.get("ETag")
+                        or _release_cache.get("etag"),
+                        "rate_limited": False,
+                    }
+                if response.status == 200:
+                    data = await response.json()
+                    tag = data.get("tag_name", "")
+                    version = tag.lstrip("v")
+                    release_url = data.get("html_url", GITHUB_RELEASE_PAGE)
+                    raw_notes = data.get("body", "")
+                    release_notes = normalize_release_notes(raw_notes, tag)
+                    release_summary = build_release_summary(release_notes)
+                    _LOGGER.debug(
+                        "Fetched latest Tasmota release: %s (%s)",
+                        version,
+                        release_url,
+                    )
+                    return {
+                        "version": version,
+                        "release_url": release_url,
+                        "release_notes": release_notes,
+                        "release_summary": release_summary,
+                        "etag": response.headers.get("ETag"),
+                        "rate_limited": False,
+                    }
+                if response.status in (403, 429):
+                    _LOGGER.debug(
+                        "GitHub API rate limit exceeded (status %s) when fetching Tasmota release; using redirect/cache fallback",
+                        response.status,
+                    )
+                    redirect_info = await _fetch_latest_version_redirect(session)
+                    if redirect_info:
+                        return redirect_info
+                    if _release_cache.get("version"):
+                        return {
+                            **_release_cache,
+                            "rate_limited": True,
+                        }
+                    return {"rate_limited": True}
 
-                # Get release URL
-                release_url = data.get("html_url", GITHUB_RELEASE_PAGE)
-
-                # Get release body (full changelog in Markdown) and fix image URLs
-                raw_notes = data.get("body", "")
-                release_notes = normalize_release_notes(raw_notes, tag)
-                release_summary = build_release_summary(release_notes)
-
-                _LOGGER.debug(
-                    "Fetched latest Tasmota release: %s (%s)",
-                    version,
-                    release_url,
-                )
-
-                return {
-                    "version": version,
-                    "release_url": release_url,
-                    "release_notes": release_notes,
-                    "release_summary": release_summary,
-                    "rate_limited": False,
-                }
-            if response.status == 403:
                 _LOGGER.warning(
-                    "GitHub API rate limit exceeded (status 403) when fetching Tasmota release"
+                    "GitHub API returned status %s when fetching Tasmota release",
+                    response.status,
                 )
-                return {"rate_limited": True}
-
-            _LOGGER.warning(
-                "GitHub API returned status %s when fetching Tasmota release",
-                response.status,
-            )
     except TimeoutError:
         _LOGGER.warning("Timeout fetching latest Tasmota release from GitHub")
     except aiohttp.ClientError as err:
