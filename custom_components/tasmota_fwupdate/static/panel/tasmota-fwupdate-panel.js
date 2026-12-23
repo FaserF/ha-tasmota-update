@@ -325,27 +325,37 @@ var re = (e, t, n) => (n.configurable = !0, n.enumerable = !0, Reflect.decorate 
 		{
 			id: "documentation-guides",
 			title: "📖 Documentation & Guides",
-			html: "<p>&gt; Browse the interactive documentation UI at <strong><a href=\"https://faserf.github.io/ha-tasmota-update/\" target=\"_blank\" rel=\"noopener noreferrer\">https://faserf.github.io/ha-tasmota-update/</a></strong> — featuring full-text search, dark/light mode, configuration guides, and FAQ.</p>\n<p><a href=\"https://faserf.github.io/ha-tasmota-update/security/\" target=\"_blank\" rel=\"noopener noreferrer\">🛡️ Security</a></p>\n<p>This custom integration provides firmware update functionality for Tasmota devices in Home Assistant. It works alongside the official Tasmota integration and adds an <code>update</code> entity to existing Tasmota devices, mapping them via MAC address.</p>\n<p>This custom integration is only needed until <a href=\"https://github.com/emontnemery/hatasmota/pull/389\" target=\"_blank\" rel=\"noopener noreferrer\">this Pull Request has been merged</a>.</p>\n<p>More information <a href=\"https://github.com/emontnemery/hatasmota/issues/151\" target=\"_blank\" rel=\"noopener noreferrer\">are available here</a>.</p>\n<p>---</p>"
+			html: "<p>&gt; Browse the interactive documentation UI at <strong><a href=\"https://faserf.github.io/ha-tasmota-update/\" target=\"_blank\" rel=\"noopener noreferrer\">https://faserf.github.io/ha-tasmota-update/</a></strong> — featuring full-text search, dark/light mode, configuration guides, and FAQ.</p>\n<p><a href=\"https://faserf.github.io/ha-tasmota-update/security/\" target=\"_blank\" rel=\"noopener noreferrer\">🛡️ Security</a></p>"
 		},
 		{
-			id: "recommended-hardware-ecosystem-links",
-			title: "🔌 Recommended Hardware & Ecosystem Links",
-			html: "<p>| Device / Service | Integration Use Case | Link |</p>\n<p>| :--- | :--- | :--- |</p>\n<p>| <strong>Trade Republic (Zinsen &amp; kostenlose ETF-Sparpläne)</strong> | Kompatibel mit Home Assistant Depot- &amp; Cashflow-Sensoren | <a href=\"https://fabiseitz.de/go/tr\" target=\"_blank\" rel=\"noopener noreferrer\">Offizielle Geräte-Seite →</a> |</p>\n<p>| <strong>Finanzfluss Copilot Dashboard</strong> | Automatische Konto-, Depot- &amp; Freistellungsauftrag-Synchronisation | <a href=\"https://fabiseitz.de/go/finanzfluss\" target=\"_blank\" rel=\"noopener noreferrer\">Offizielle Geräte-Seite →</a> |</p>\n<p>---</p>"
+			id: "architecture-overview",
+			title: "🏗️ Architecture Overview",
+			html: "<p>Tasmota Firmware update custom Homeassistant Integration (<code>v1.0.6-dev0</code>)</p>\n<ul>\n<li><strong>Type:</strong> <code>ha-integration</code></li>\n<li><strong>Repository:</strong> <code>https://github.com/FaserF/ha-tasmota-update</code></li>\n<li><strong>HA Domain:</strong> <code>tasmota_fwupdate</code> (<code>local_push</code>)</li>\n<li><strong>Detected CLI Flags:</strong> 3 option(s)</li>\n</ul>"
 		},
 		{
-			id: "features",
-			title: "Features",
-			html: "<ul>\n<li><strong>Standard Update Entities</strong>: Adds official Home Assistant <code>update</code> entities to your Tasmota devices.</li>\n<li><strong>Staged Upgrades</strong>: Automatically handles Tasmota's staged upgrade path for older firmware versions.</li>\n<li><strong>Release Notes</strong>: Fetches and displays release notes from the official Tasmota GitHub repository.</li>\n<li><strong>Coexistence</strong>: Designed to work perfectly with the official Tasmota integration.</li>\n</ul>\n<h4>Home Assistant Marketplace (fka HACS) (Recommended)</h4>\n<p><a href=\"https://img.shields.io/github/downloads/FaserF/ha-tasmota-update/latest/tasmota_fwupdate.zip?label=Downloads%20(Current%20release\" target=\"_blank\" rel=\"noopener noreferrer\">![Downloads (Current release)</a>&amp;style=for-the-badge)](https://github.com/FaserF/ha-tasmota-update/releases)</p>\n<p>This integration is fully compatible with <a href=\"https://hacs.xyz/\" target=\"_blank\" rel=\"noopener noreferrer\">HACS</a>.</p>\n<p>1. Click the button above to add the custom repository to Home Assistant Marketplace (fka HACS).</p>\n<p>2. Search for &quot;Tasmota Firmware Update&quot;.</p>\n<p>3. Install and restart Home Assistant.</p>\n<h4>Manual</h4>\n<p>1. Download the <code>tasmota_fwupdate</code> folder from <code>custom_components</code> in this repository.</p>\n<p>2. Copy it into your Home Assistant <code>custom_components</code> directory.</p>\n<p>3. Restart Home Assistant.</p>"
+			id: "prerequisites",
+			title: "📋 Prerequisites",
+			html: "<ul>\n<li>Home Assistant <code>2025.1.0+</code></li>\n<li>HACS / Home Assistant Marketplace (recommended) or manual copy</li>\n</ul>"
+		},
+		{
+			id: "quickstart",
+			title: "🚀 Quickstart",
+			html: "<p>1. Install via <strong>Home Assistant Marketplace (fka HACS)</strong> or copy <code>custom_components/tasmota_fwupdate</code> into your HA <code>/config/custom_components/</code>.</p>\n<p>2. Restart Home Assistant.</p>\n<p>3. Go to <strong>Settings → Devices &amp; Services → Add Integration</strong> and select <strong>Tasmota Firmware Update</strong>.</p>"
 		},
 		{
 			id: "configuration",
-			title: "Configuration",
-			html: "<p>1. Go to &quot;Settings&quot; -&gt; &quot;Devices &amp; Services&quot;.</p>\n<p>2. Click &quot;Add Integration&quot; and search for &quot;Tasmota Firmware Update&quot;.</p>\n<p>3. Follow the instructions. By default, it uses <code>tasmota/discovery/</code> as the MQTT discovery prefix.</p>"
+			title: "⚙️ Configuration",
+			html: "<p>| Key | Scope | Type | Description |</p>\n<p>| :--- | :--- | :--- | :--- |</p>\n<p>| <code>discovery_prefix</code> | <code>config:user, config:config</code> | <code>string/auto</code> | Discovery prefix |</p>"
 		},
 		{
-			id: "disclaimer-best-practices",
-			title: "Disclaimer & Best Practices",
-			html: "<p>&gt; [!WARNING]</p>\n<p>&gt; <strong>Firmware updates always carry inherent risks!</strong></p>\n<p>&gt; While this integration initiates official Tasmota upgrade commands (<code>OtaUrl</code> &amp; <code>Upgrade 1</code>), the actual download, partition handling, decompression, and flashing are performed by Tasmota itself directly on the hardware.</p>\n<ul>\n<li><strong>Hardware &amp; Memory Constraints:</strong> Devices with 1MB flash (such as many ESP8266/ESP8285 smart plugs) perform a multi-step update internally (downloading minimal firmware first before fetching the full binary). Network drops, weak Wi-Fi signal, or low free RAM during this stage can trigger Tasmota's native Safeboot / recovery fallback AP (<code>tasmota-XXXXXX-XXXX</code>).</li>\n<li><strong>Test Before Bulk Updating:</strong> Always test the update process on <strong>one single device</strong> before triggering updates across dozens of devices simultaneously.</li>\n<li><strong>Integration vs. Firmware Failures:</strong> A failed update, bootloop, or safeboot state on an individual device does <strong>not</strong> automatically indicate a bug in this integration. This integration merely triggers Tasmota's official OTA process over MQTT.</li>\n<li><strong>Safeboot Recovery:</strong> If a device drops offline and enters Safeboot, it will typically broadcast its own temporary Wi-Fi access point (e.g. <code>tasmota-XXXXXX-XXXX</code> at <code>192.168.4.1</code>). Connect to it to re-apply Wi-Fi settings or complete the OTA firmware flash.</li>\n</ul>\n<p>Use this integration at your own risk.</p>"
+			id: "automatic-faserf-ecosystem-connectors",
+			title: "🔗 Automatic FaserF Ecosystem Connectors",
+			html: "<p>| Connector | Protocol | Integration |</p>\n<p>| :--- | :--- | :--- |</p>\n<p>| <strong>MQTT Discovery</strong> | <code>auto-discovery</code> | Zero-touch MQTT retained announcements (<code>mqtt-discovery-spec.json</code>) |</p>"
+		},
+		{
+			id: "troubleshooting",
+			title: "🛠️ Troubleshooting",
+			html: "<ul>\n<li><code>cannot_connect</code>: Failed to connect. Please check host, network, or service availability.</li>\n<li><code>invalid_auth</code>: Invalid authentication credentials.</li>\n<li><code>invalid_discovery_topic</code>: Invalid discovery topic</li>\n<li><code>invalid_url</code>: Invalid URL format.</li>\n<li><code>no_results</code>: No matching results found. Please adjust your search.</li>\n<li><code>timeout</code>: Connection timed out. Please try again.</li>\n<li><code>unknown</code>: Unexpected error occurred.</li>\n</ul>"
 		},
 		{
 			id: "installation",
@@ -504,7 +514,7 @@ function it(e = globalThis.document?.documentElement ?? null) {
 			};
 		}
 	}
-	let i = de(e?.getAttribute("data-faserf-theme"));
+	let i = de(e?.getAttribute("data-theme"));
 	if (i) {
 		let e = !!i.oled;
 		return E(ae, i.theme), E(oe, e ? "1" : "0"), {
@@ -1454,7 +1464,7 @@ var io, ao = function(e, t, n, r) {
             <button
               type="button"
               role="radio"
-              data-faserf-theme-option=${e.id}
+              data-theme-option=${e.id}
               aria-checked=${String(this.theme === e.id)}
               @click=${() => this._selectTheme(e.id)}
             >
@@ -6234,7 +6244,7 @@ var np = class {
   }
 
   :host([data-faserf-theme="light"]),
-  :host([data-faserf-theme="light"]) {
+  :host([data-faserf-theme="minimal"]) {
     color-scheme: light;
     --primary-background-color: var(--faserf-bg, oklch(0.975 0.006 250));
     --ha-panel-background: var(--faserf-bg, oklch(0.975 0.006 250));
@@ -6246,7 +6256,7 @@ var np = class {
   }
 
   :host([data-faserf-theme="dark"]),
-  :host([data-faserf-theme="dark"]) {
+  :host([data-faserf-theme="glass"]) {
     color-scheme: dark;
     --primary-background-color: var(--faserf-bg, oklch(0.145 0.016 255));
     --ha-panel-background: var(--faserf-bg, oklch(0.145 0.016 255));
