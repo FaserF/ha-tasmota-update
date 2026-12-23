@@ -35,65 +35,51 @@ Tasmota Firmware update custom Homeassistant Integration
 [🛡️ Security](https://faserf.github.io/ha-tasmota-update/security/)
 <!-- readme:docs-end -->
 
-<!-- readme:custom-start -->
-This custom integration provides firmware update functionality for Tasmota devices in Home Assistant. It works alongside the official Tasmota integration and adds an `update` entity to existing Tasmota devices, mapping them via MAC address.
+<!-- readme:auto-start -->
 
-This custom integration is only needed until [this Pull Request has been merged](https://github.com/emontnemery/hatasmota/pull/389).
-More information [are available here](https://github.com/emontnemery/hatasmota/issues/151).
+## 🏗️ Architecture Overview
 
----
+Tasmota Firmware update custom Homeassistant Integration (`v1.0.6-dev0`)
 
-## 🔌 Recommended Hardware & Ecosystem Links
+- **Type:** `ha-integration`
+- **Repository:** `https://github.com/FaserF/ha-tasmota-update`
+- **HA Domain:** `tasmota_fwupdate` (`local_push`)
+- **Detected CLI Flags:** 3 option(s)
 
-| Device / Service | Integration Use Case | Link |
+## 📋 Prerequisites
+
+- Home Assistant `2025.1.0+`
+- HACS / Home Assistant Marketplace (recommended) or manual copy
+
+## 🚀 Quickstart
+
+1. Install via **Home Assistant Marketplace (fka HACS)** or copy `custom_components/tasmota_fwupdate` into your HA `/config/custom_components/`.
+2. Restart Home Assistant.
+3. Go to **Settings → Devices & Services → Add Integration** and select **Tasmota Firmware Update**.
+
+## ⚙️ Configuration
+
+| Key | Scope | Type | Description |
+| :--- | :--- | :--- | :--- |
+| `discovery_prefix` | `config:user, config:config` | `string/auto` | Discovery prefix |
+
+## 🔗 Automatic FaserF Ecosystem Connectors
+
+| Connector | Protocol | Integration |
 | :--- | :--- | :--- |
-| **Trade Republic (Zinsen & kostenlose ETF-Sparpläne)** | Kompatibel mit Home Assistant Depot- & Cashflow-Sensoren | [Offizielle Geräte-Seite →](https://fabiseitz.de/go/tr) |
-| **Finanzfluss Copilot Dashboard** | Automatische Konto-, Depot- & Freistellungsauftrag-Synchronisation | [Offizielle Geräte-Seite →](https://fabiseitz.de/go/finanzfluss) |
+| **MQTT Discovery** | `auto-discovery` | Zero-touch MQTT retained announcements (`mqtt-discovery-spec.json`) |
 
----
+## 🛠️ Troubleshooting
 
-## Features
+- `cannot_connect`: Failed to connect. Please check host, network, or service availability.
+- `invalid_auth`: Invalid authentication credentials.
+- `invalid_discovery_topic`: Invalid discovery topic
+- `invalid_url`: Invalid URL format.
+- `no_results`: No matching results found. Please adjust your search.
+- `timeout`: Connection timed out. Please try again.
+- `unknown`: Unexpected error occurred.
 
-- **Standard Update Entities**: Adds official Home Assistant `update` entities to your Tasmota devices.
-- **Staged Upgrades**: Automatically handles Tasmota's staged upgrade path for older firmware versions.
-- **Release Notes**: Fetches and displays release notes from the official Tasmota GitHub repository.
-- **Coexistence**: Designed to work perfectly with the official Tasmota integration.
-
-### Home Assistant Marketplace (fka HACS) (Recommended)
-
-[![Downloads (Current release)](https://img.shields.io/github/downloads/FaserF/ha-tasmota-update/latest/tasmota_fwupdate.zip?label=Downloads%20(Current%20release)&style=for-the-badge)](https://github.com/FaserF/ha-tasmota-update/releases)
-
-This integration is fully compatible with [HACS](https://hacs.xyz/).
-
-1. Click the button above to add the custom repository to Home Assistant Marketplace (fka HACS).
-2. Search for "Tasmota Firmware Update".
-3. Install and restart Home Assistant.
-
-### Manual
-
-1. Download the `tasmota_fwupdate` folder from `custom_components` in this repository.
-2. Copy it into your Home Assistant `custom_components` directory.
-3. Restart Home Assistant.
-
-## Configuration
-
-1. Go to "Settings" -> "Devices & Services".
-2. Click "Add Integration" and search for "Tasmota Firmware Update".
-3. Follow the instructions. By default, it uses `tasmota/discovery/` as the MQTT discovery prefix.
-
-## Disclaimer & Best Practices
-
-> [!WARNING]
-> **Firmware updates always carry inherent risks!**
-> While this integration initiates official Tasmota upgrade commands (`OtaUrl` & `Upgrade 1`), the actual download, partition handling, decompression, and flashing are performed by Tasmota itself directly on the hardware.
-
-- **Hardware & Memory Constraints:** Devices with 1MB flash (such as many ESP8266/ESP8285 smart plugs) perform a multi-step update internally (downloading minimal firmware first before fetching the full binary). Network drops, weak Wi-Fi signal, or low free RAM during this stage can trigger Tasmota's native Safeboot / recovery fallback AP (`tasmota-XXXXXX-XXXX`).
-- **Test Before Bulk Updating:** Always test the update process on **one single device** before triggering updates across dozens of devices simultaneously.
-- **Integration vs. Firmware Failures:** A failed update, bootloop, or safeboot state on an individual device does **not** automatically indicate a bug in this integration. This integration merely triggers Tasmota's official OTA process over MQTT.
-- **Safeboot Recovery:** If a device drops offline and enters Safeboot, it will typically broadcast its own temporary Wi-Fi access point (e.g. `tasmota-XXXXXX-XXXX` at `192.168.4.1`). Connect to it to re-apply Wi-Fi settings or complete the OTA firmware flash.
-
-Use this integration at your own risk.
-<!-- readme:custom-end -->
+<!-- readme:auto-end -->
 
 <!-- readme:install-start -->
 <!-- ha-marketplace:exclude-start -->

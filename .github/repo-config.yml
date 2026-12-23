@@ -8,7 +8,7 @@ frontend:
 type: ha-integration
 deprecated: false
 keep_local_workflows:
-  - build.yml
+- build.yml
 ha_integration:
   domain: tasmota_fwupdate
 pages:
@@ -29,3 +29,4 @@ readme:
   quick_links: true
   show_support: true
   show_agent_commands: true
+  mode: auto
