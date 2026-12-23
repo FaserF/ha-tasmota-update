@@ -56,6 +56,17 @@
     "topic_no_prefix": {
       "description": "Tasmota device {name} with IP {ip} does not include `%prefix%` in its FullTopic.\n\nEntities for this device are disabled until the configuration has been corrected.",
       "title": "Tasmota device {name} has an invalid MQTT topic"
+    },
+    "restart_required": {
+      "title": "Restart required to finish updating {domain}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Restart Home Assistant",
+            "description": "{domain} was updated to {version}. Confirm to restart Home Assistant now and load the new version."
+          }
+        }
+      }
     }
   }
 }

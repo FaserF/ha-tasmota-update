@@ -30,6 +30,7 @@ from .hatasmota import TasmotaUpdate
 from .hatasmota.entity import TasmotaEntity as HATasmotaEntity
 from .hatasmota.models import DiscoveryHashType
 from .release_notes import build_release_summary, normalize_release_notes
+from .self_update_base import async_setup_self_update
 from .update_part1 import _TasmotaUpdateEntityPart1Mixin
 
 _LOGGER = logging.getLogger(__name__)
@@ -220,6 +221,7 @@ async def async_setup_entry(
     config_entry.async_on_unload(
         async_track_time_interval(hass, _refresh_latest_release, VERSION_CHECK_INTERVAL)
     )
+    await async_setup_self_update(hass, config_entry, async_add_entities)
 
     @callback
     def async_discover(
