@@ -213,11 +213,11 @@ def test_two_stage_ota_stays_available_through_minimal() -> None:
 
     with (
         patch(
-            "custom_components.tasmota_fwupdate.update.async_track_time_interval",
+            "custom_components.tasmota_fwupdate.update_part1.async_track_time_interval",
             return_value=unsub,
         ),
         patch(
-            "custom_components.tasmota_fwupdate.update.dt_util.utcnow",
+            "custom_components.tasmota_fwupdate.update_part1.dt_util.utcnow",
             return_value=t0,
         ),
     ):
@@ -235,7 +235,7 @@ def test_two_stage_ota_stays_available_through_minimal() -> None:
 
     # Early stale Status 2 echo right after Upgrade 1
     with patch(
-        "custom_components.tasmota_fwupdate.update.dt_util.utcnow",
+        "custom_components.tasmota_fwupdate.update_part1.dt_util.utcnow",
         return_value=t0 + timedelta(seconds=10),
     ):
         entity._on_state_callback("15.6.0(tasmota)")
@@ -244,7 +244,7 @@ def test_two_stage_ota_stays_available_through_minimal() -> None:
 
     # Device goes offline for first reboot -> stays available
     with patch(
-        "custom_components.tasmota_fwupdate.update.dt_util.utcnow",
+        "custom_components.tasmota_fwupdate.update_part1.dt_util.utcnow",
         return_value=t0 + timedelta(seconds=30),
     ):
         asyncio.run(entity.availability_updated(False))
@@ -254,7 +254,7 @@ def test_two_stage_ota_stays_available_through_minimal() -> None:
 
     # Device reconnects -> MUST poll Status 2
     with patch(
-        "custom_components.tasmota_fwupdate.update.dt_util.utcnow",
+        "custom_components.tasmota_fwupdate.update_part1.dt_util.utcnow",
         return_value=t0 + timedelta(seconds=55),
     ):
         asyncio.run(entity.availability_updated(True))
@@ -264,7 +264,7 @@ def test_two_stage_ota_stays_available_through_minimal() -> None:
 
     # Device reports minimal intermediate image -> stays in_progress, available, no error
     with patch(
-        "custom_components.tasmota_fwupdate.update.dt_util.utcnow",
+        "custom_components.tasmota_fwupdate.update_part1.dt_util.utcnow",
         return_value=t0 + timedelta(seconds=60),
     ):
         entity._on_state_callback("16.1.0(minimal)")
@@ -277,7 +277,7 @@ def test_two_stage_ota_stays_available_through_minimal() -> None:
 
     # Second reboot (minimal -> full)
     with patch(
-        "custom_components.tasmota_fwupdate.update.dt_util.utcnow",
+        "custom_components.tasmota_fwupdate.update_part1.dt_util.utcnow",
         return_value=t0 + timedelta(seconds=95),
     ):
         asyncio.run(entity.availability_updated(False))
@@ -285,7 +285,7 @@ def test_two_stage_ota_stays_available_through_minimal() -> None:
         assert entity.in_progress is True
 
     with patch(
-        "custom_components.tasmota_fwupdate.update.dt_util.utcnow",
+        "custom_components.tasmota_fwupdate.update_part1.dt_util.utcnow",
         return_value=t0 + timedelta(seconds=120),
     ):
         asyncio.run(entity.availability_updated(True))
@@ -293,7 +293,7 @@ def test_two_stage_ota_stays_available_through_minimal() -> None:
 
     # Final full firmware arrives -> clean completion
     with patch(
-        "custom_components.tasmota_fwupdate.update.dt_util.utcnow",
+        "custom_components.tasmota_fwupdate.update_part1.dt_util.utcnow",
         return_value=t0 + timedelta(seconds=125),
     ):
         entity._on_state_callback("16.1.0(tasmota)")
@@ -314,11 +314,11 @@ def test_update_timeout_clears_state_and_restores_availability() -> None:
 
     with (
         patch(
-            "custom_components.tasmota_fwupdate.update.async_track_time_interval",
+            "custom_components.tasmota_fwupdate.update_part1.async_track_time_interval",
             return_value=unsub,
         ),
         patch(
-            "custom_components.tasmota_fwupdate.update.dt_util.utcnow",
+            "custom_components.tasmota_fwupdate.update_part1.dt_util.utcnow",
             return_value=t0,
         ),
     ):
@@ -326,7 +326,7 @@ def test_update_timeout_clears_state_and_restores_availability() -> None:
 
     # Device goes offline and never returns
     with patch(
-        "custom_components.tasmota_fwupdate.update.dt_util.utcnow",
+        "custom_components.tasmota_fwupdate.update_part1.dt_util.utcnow",
         return_value=t0 + timedelta(seconds=20),
     ):
         asyncio.run(entity.availability_updated(False))
@@ -334,7 +334,7 @@ def test_update_timeout_clears_state_and_restores_availability() -> None:
 
     # After UPDATE_TIMEOUT, progress tick finishes update and reveals real availability
     with patch(
-        "custom_components.tasmota_fwupdate.update.dt_util.utcnow",
+        "custom_components.tasmota_fwupdate.update_part1.dt_util.utcnow",
         return_value=t0 + UPDATE_TIMEOUT + timedelta(seconds=5),
     ):
         entity._on_progress_tick()
