@@ -26,11 +26,11 @@ from packaging.version import Version
 from .const import DATA_REMOVE_DISCOVER_COMPONENT, DOMAIN
 from .discovery import TASMOTA_DISCOVERY_ENTITY_NEW
 from .entity import TasmotaAvailability, TasmotaDiscoveryUpdate, TasmotaEntity
+from .github_api_base import async_github_api_get_json
 from .hatasmota import TasmotaUpdate
 from .hatasmota.entity import TasmotaEntity as HATasmotaEntity
 from .hatasmota.models import DiscoveryHashType
 from .release_notes import build_release_summary, normalize_release_notes
-from .github_api_base import async_github_api_get_json
 from .self_update_base import async_setup_self_update
 from .update_part1 import _TasmotaUpdateEntityPart1Mixin
 
