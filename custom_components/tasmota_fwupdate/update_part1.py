@@ -410,13 +410,13 @@ class _TasmotaUpdateEntityPart1Mixin:
         self._progress_unsub = async_track_time_interval(
             self.hass, self._on_progress_tick, UPDATE_PROGRESS_INTERVAL
         )
-        self.async_write_ha_state()
+        self.async_write_ha_state()  # type: ignore[attr-defined]
 
         _LOGGER.info(
             "Initiating Tasmota firmware update for entity '%s' (Device: %s): Current=%s, Target=%s, OtaUrl=%s",
-            self.entity_id,
-            getattr(self._tasmota_entity, "_cfg", None)
-            and self._tasmota_entity._cfg.mac,
+            self.entity_id,  # type: ignore[attr-defined]
+            getattr(self._tasmota_entity, "_cfg", None)  # type: ignore[attr-defined]
+            and self._tasmota_entity._cfg.mac,  # type: ignore[attr-defined]
             self._version_before_update,
             next_target or "latest",
             url or "Default (configured on device)",
@@ -424,4 +424,4 @@ class _TasmotaUpdateEntityPart1Mixin:
 
         # Update firmware with the appropriate URL
         # If url is provided, use it; otherwise use None for default OTA URL
-        await self._tasmota_entity.update_firmware(url)
+        await self._tasmota_entity.update_firmware(url)  # type: ignore[attr-defined]
