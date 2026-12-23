@@ -105,7 +105,7 @@ else:
             "sentinel_issues_opt_in",
             "sentinel_analytics_opt_in",
         )
-        is_ha_sentinel_installed = lambda _hass: False  # noqa: E731
+        is_ha_sentinel_installed = lambda hass: False  # noqa: E731
 
 
 class BaseConfigFlow(ProgressFlowMixin, config_entries.ConfigFlow):
@@ -394,7 +394,7 @@ class BaseOptionsFlow(ProgressFlowMixin, _OPTIONS_FLOW_BASE):  # type: ignore[va
         try:
             if self.config_entry is not None:
                 return self.config_entry
-        except AttributeError, ValueError:
+        except (AttributeError, ValueError):
             pass
         return getattr(self, "_legacy_config_entry", None)
 
