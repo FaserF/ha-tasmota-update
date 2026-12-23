@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 from datetime import datetime, timedelta
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.update import UpdateEntityFeature
 from homeassistant.core import callback
@@ -47,6 +47,20 @@ _release_cache: dict[str, Any] = {
 
 class _TasmotaUpdateEntityPart1Mixin:
     """Mixin part 1 for TasmotaUpdateEntity."""
+
+    if TYPE_CHECKING:
+        _tasmota_entity: Any
+        _progress_unsub: Any
+        _in_progress_since: Any
+        _last_progress_msg: Any
+        _attr_in_progress: Any
+        _attr_latest_version: Any
+        _attr_installed_version: Any
+        _attr_release_summary: Any
+        entity_id: Any
+        hass: Any
+        async_on_remove: Any
+        async_write_ha_state: Any
 
     def _get_next_upgrade_target(self) -> tuple[str | None, str | None]:
         """Calculate next upgrade target version and URL (staged path for old FW)."""
