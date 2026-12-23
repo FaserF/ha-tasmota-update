@@ -159,6 +159,7 @@ TASMOTA_SENSOR_DISCOVERY_SCHEMA = vol.Schema(
 )
 _LOGGER = logging.getLogger(__name__)
 
+
 def get_device_config_helper(discovery_msg: dict) -> TasmotaDeviceConfig:
     """Generate device configuration."""
     if not discovery_msg:

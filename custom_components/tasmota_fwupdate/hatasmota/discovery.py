@@ -276,6 +276,7 @@ class TasmotaDiscovery:
         if sensor_discovery_topic:
             await self._mqtt_client.publish(sensor_discovery_topic, "", retain=True)
 
+
 from .discovery_entities import (  # noqa: E402,F401
     get_binary_sensor_entities,
     get_button_triggers,
