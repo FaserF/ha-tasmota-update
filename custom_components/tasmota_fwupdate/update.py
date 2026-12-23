@@ -29,6 +29,7 @@ from .hatasmota import TasmotaUpdate
 from .hatasmota.entity import TasmotaEntity as HATasmotaEntity
 from .hatasmota.models import DiscoveryHashType
 from .release_notes import build_release_summary, normalize_release_notes
+from .update_part1 import _TasmotaUpdateEntityPart1Mixin
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -198,10 +199,8 @@ async def async_setup_entry(
     )
 
 
-from .update_part1 import _TasmotaUpdateEntityPart1Mixin
-
-
-class TasmotaUpdateEntity(_TasmotaUpdateEntityPart1Mixin, 
+class TasmotaUpdateEntity(
+    _TasmotaUpdateEntityPart1Mixin,
     TasmotaAvailability,
     TasmotaDiscoveryUpdate,
     TasmotaEntity,
@@ -239,23 +238,6 @@ class TasmotaUpdateEntity(_TasmotaUpdateEntityPart1Mixin,
         self._suppress_availability_updates: bool = False
         self._update_started: datetime | None = None
         self._unsupported_reason: str | None = None
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         # Note: The update process is async on the device side.
         # The device will reboot and come back with the new firmware.

@@ -44,8 +44,6 @@ _release_cache: dict[str, Any] = {
     "rate_limited": False,
 }
 
-from .update import _parse_installed_version
-
 
 class _TasmotaUpdateEntityPart1Mixin:
     """Mixin part 1 for TasmotaUpdateEntity."""
@@ -288,6 +286,8 @@ class _TasmotaUpdateEntityPart1Mixin:
     def _on_state_callback(self, version: str) -> None:
         """Update the version while keeping intermediate OTA stages stable."""
         self._installed_version_raw = version
+        from .update import _parse_installed_version
+
         new_version = _parse_installed_version(version)
 
         # Check for update timeout
