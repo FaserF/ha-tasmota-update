@@ -18,6 +18,15 @@
       "confirm": {
         "description": "Do you want to set up Tasmota Firmware Update?\n\n⚠️ **Important Note on OTA Updates:**\nFirmware updates always carry inherent risks due to device hardware constraints (such as limited flash memory on ESP8266/ESP8285 devices, power interruptions, or network conditions). It is strongly recommended to test updates on a single device first before updating all devices in bulk. Failed updates or safeboot states on individual devices are typically caused by hardware/network/flash constraints during Tasmota's internal OTA process and do not indicate a bug in this integration.",
         "title": "Tasmota Firmware Update"
+      },
+      "privacy": {
+        "title": "Datenverarbeitung & Optionale Community-Hilfe",
+        "description": "**{integration_name}** — Transparenz-Übersicht:\n\n- **Verarbeitete Daten:** {data_scope}\n- **Externe APIs / Datenquellen:** {external_apis}\n- **Ziel:** {destination}\n- **Aktualisierung:** {frequency}\n- **Lokale Speicherung:** {storage}\n\n{sentinel_status_hint}",
+        "data": {
+          "privacy_accepted": "Ich habe die Datenverarbeitung verstanden und akzeptiere sie",
+          "sentinel_issues_opt_in": "Optional: Geschwärzte Fehler- & Diagnoseberichte über HA Sentinel teilen",
+          "sentinel_analytics_opt_in": "Optional: Anonyme Nutzungszähler über HA Sentinel teilen"
+        }
       }
     },
     "error": {
@@ -27,7 +36,8 @@
       "unknown": "Unexpected error occurred.",
       "timeout": "Connection timed out. Please try again.",
       "invalid_url": "Invalid URL format.",
-      "no_results": "No matching results found. Please adjust your search."
+      "no_results": "No matching results found. Please adjust your search.",
+      "privacy_required": "Bitte bestätige den Datenschutzhinweis, um fortzufahren."
     },
     "abort": {
       "already_configured": "Service is already configured",
@@ -64,6 +74,21 @@
           "confirm": {
             "title": "Home Assistant neu starten",
             "description": "{domain} wurde auf {version} aktualisiert. Bestätige, um Home Assistant jetzt neu zu starten."
+          }
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "sections": {
+          "github_api": {
+            "name": "GitHub API (Optional)",
+            "description": "Optionaler GitHub-API-Token für höhere Limits (5.000 Anfr./h). Wenn HA Sentinel installiert und mit GitHub verbunden ist, wird es automatisch genutzt.",
+            "data": {
+              "github_token": "GitHub Personal Access Token (optionales Override)"
+            }
           }
         }
       }
