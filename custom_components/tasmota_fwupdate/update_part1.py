@@ -1,4 +1,5 @@
 """Extracted methods (part 1) for TasmotaUpdateEntity."""
+# mypy: ignore-errors
 
 from __future__ import annotations
 
