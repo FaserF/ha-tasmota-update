@@ -51,6 +51,12 @@ class _TasmotaUpdateEntityPart1Mixin:
 
     if TYPE_CHECKING:
         _tasmota_entity: Any
+        _update_stage: Any
+        _update_status: Any
+        _update_percentage: Any
+        _update_target_version: Any
+        _version_before_update: Any
+        _update_started: Any
         _progress_unsub: Any
         _in_progress_since: Any
         _last_progress_msg: Any
