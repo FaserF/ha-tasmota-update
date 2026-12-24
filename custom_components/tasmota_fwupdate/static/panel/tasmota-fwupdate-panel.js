@@ -11214,27 +11214,20 @@ function fv(e, t, n, r) {
 		}
 	})}`;
 }
-// panel/src/views/home-view.ts
-function pv(e, t, n, r) {
-	return n0(e, t, n, r, { beforeDevicesSlot: j });
-}
 // \0@oxc-project+runtime@0.163.0/helpers/esm/decorate.js
-function mv(e, t, n, r) {
+function pv(e, t, n, r) {
 	var i = arguments.length, a = i < 3 ? t : r === null ? r = Object.getOwnPropertyDescriptor(t, n) : r, o;
 	if (typeof Reflect == "object" && typeof Reflect.decorate == "function") a = Reflect.decorate(e, t, n, r);
 	else for (var s = e.length - 1; s >= 0; s--) (o = e[s]) && (a = (i < 3 ? o(a) : i > 3 ? o(t, n, a) : o(t, n)) || a);
 	return i > 3 && a && Object.defineProperty(t, n, a), a;
 }
 // panel/src/index.ts
-var hv = class extends $ {
+var mv = class extends $ {
 	constructor(...e) {
 		super(...e), this._stdSection = "status";
 	}
 	get repoMeta() {
 		return T;
-	}
-	renderHomeSection() {
-		return pv(this.hass, T, this._overview, this.getOverviewCallbacks());
 	}
 	renderCustomSection() {
 		return fv(T, this.hass, this._overview, {
@@ -11243,6 +11236,6 @@ var hv = class extends $ {
 			onRefresh: () => this.getOverviewCallbacks().onReload()
 		});
 	}
-}, gv = (hv.styles = [...$.baseStyles, lv], hv);
-mv([w()], gv.prototype, "_stdSection", void 0), gv = mv([e("tasmota-fwupdate-panel")], gv);
-export { gv as HaIntegrationPanel };
+}, hv = (mv.styles = [...$.baseStyles, lv], mv);
+pv([w()], hv.prototype, "_stdSection", void 0), hv = pv([e("tasmota-fwupdate-panel")], hv);
+export { hv as HaIntegrationPanel };
