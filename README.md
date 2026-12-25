@@ -1,14 +1,14 @@
 <!-- readme:header-start -->
 <!-- ha-marketplace:exclude-start -->
 <p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=03a9f4&height=200&section=header&text=Tasmota%20Firmware%20Update&fontSize=44&fontColor=ffffff&fontAlignY=40&desc=Tasmota%20Firmware%20update%20custom%20Homeassistant%20Integration&descAlignY=68&descSize=18" alt="Tasmota Firmware Update Banner" width="100%">
+  <img src="https://opengraph.githubassets.com/1/FaserF/ha-tasmota-update" alt="Tasmota Firmware Update Banner" width="100%">
 </p>
 <!-- ha-marketplace:exclude-end -->
 
 # Tasmota Firmware Update
 
 <!-- ha-marketplace:exclude-start -->
-[![CI](https://github.com/FaserF/ha-tasmota-update/actions/workflows/ci.yml/badge.svg)](https://github.com/FaserF/ha-tasmota-update/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/FaserF/ha-tasmota-update/ci.yml?label=CI&style=flat-square)](https://github.com/FaserF/ha-tasmota-update/actions/workflows/ci.yml)
 [![Downloads (Current release)](https://img.shields.io/github/downloads/FaserF/ha-tasmota-update/latest/tasmota_fwupdate.zip?label=Downloads%20(Current%20release)&style=flat-square)](https://github.com/FaserF/ha-tasmota-update/releases)
 [![GitHub Release](https://img.shields.io/github/v/release/FaserF/ha-tasmota-update?style=flat-square)](https://github.com/FaserF/ha-tasmota-update/releases)
 [![License](https://img.shields.io/github/license/FaserF/ha-tasmota-update.svg?style=flat-square)](LICENSE)
@@ -21,10 +21,7 @@ Tasmota Firmware update custom Homeassistant Integration
 
 ## 🧭 Quick Links
 
-| | | | |
-| :--- | :--- | :--- | :--- |
-| [📖 Docs](https://faserf.github.io/ha-tasmota-update/) | [✨ Features](#-features) | [📦 Installation](#-installation) | [🐛 Issues](https://github.com/FaserF/ha-tasmota-update/issues) |
-| [🏠 All HA Projects](https://fabiseitz.de/ha) | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license) |
+[📖 Docs](https://faserf.github.io/ha-tasmota-update/) · [✨ Features](#-features) · [📦 Installation](#-installation) · [🐛 Issues](https://github.com/FaserF/ha-tasmota-update/issues) · [🏠 All HA Projects](https://fabiseitz.de/ha) · [🤝 Contributing](#-contributing) · [❤️ Support](#-support-this-project) · [📄 License](#-license)
 <!-- readme:header-end -->
 
 <!-- readme:docs-start -->
@@ -62,6 +59,9 @@ Tasmota Firmware update custom Homeassistant Integration (`v1.0.6-dev0`)
 | Key | Scope | Type | Description |
 | :--- | :--- | :--- | :--- |
 | `discovery_prefix` | `config:user, config:config` | `string/auto` | Discovery prefix |
+| `privacy_accepted` | `config:privacy` | `string/auto` | I understand and accept this data processing |
+| `sentinel_issues_opt_in` | `config:privacy` | `string/auto` | Optional: Share redacted error & diagnostic reports via HA Sentinel |
+| `sentinel_analytics_opt_in` | `config:privacy` | `string/auto` | Optional: Share anonymous usage counters via HA Sentinel |
 
 ## 🔗 Automatic FaserF Ecosystem Connectors
 
@@ -76,6 +76,7 @@ Tasmota Firmware update custom Homeassistant Integration (`v1.0.6-dev0`)
 - `invalid_discovery_topic`: Invalid discovery topic
 - `invalid_url`: Invalid URL format.
 - `no_results`: No matching results found. Please adjust your search.
+- `privacy_required`: Please confirm the data processing notice to continue.
 - `timeout`: Connection timed out. Please try again.
 - `unknown`: Unexpected error occurred.
 
