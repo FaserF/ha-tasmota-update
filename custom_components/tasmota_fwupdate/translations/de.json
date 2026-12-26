@@ -3,21 +3,37 @@
     "step": {
       "user": {
         "data": {
-          "discovery_prefix": "Discovery prefix"
+          "discovery_prefix": "Discovery-Präfix"
         },
-        "description": "{start_banner}\n\nSpecify the Tasmota discovery prefix.\n\n⚠️ **Important Note on OTA Updates:**\nFirmware updates always carry inherent risks due to device hardware constraints (such as limited flash memory on ESP8266/ESP8285 devices, power interruptions, or network conditions). It is strongly recommended to test updates on a single device first before updating all devices in bulk. Failed updates or safeboot states on individual devices are typically caused by hardware/network/flash constraints during Tasmota's internal OTA process and do not indicate a bug in this integration.",
+        "data_description": {
+          "discovery_prefix": "Basis-MQTT-Topic-Präfix, unter dem Tasmota-Geräte native Discovery-Nachrichten veröffentlichen (ohne abschließendes '/#')."
+        },
+        "description": "{start_banner}\n\nGib das Tasmota-Discovery-Präfix an.\n\n⚠️ **Wichtiger Hinweis zu OTA-Updates:**\nFirmware-Updates bergen aufgrund von Hardware-Einschränkungen (z. B. begrenztem Flash-Speicher bei ESP8266/ESP8285-Geräten, Stromunterbrechungen oder Netzwerkbedingungen) stets gewisse Risiken. Es wird dringend empfohlen, Updates zunächst auf einem einzelnen Gerät zu testen, bevor alle Geräte gleichzeitig aktualisiert werden. Fehlgeschlagene Updates oder Safeboot-Zustände einzelner Geräte sind in der Regel auf Hardware-, Netzwerk- oder Flash-Einschränkungen während des internen Tasmota-OTA-Prozesses zurückzuführen und deuten nicht auf einen Fehler in dieser Integration hin.",
         "title": "Tasmota Firmware Update"
       },
       "config": {
         "data": {
-          "discovery_prefix": "Discovery prefix"
+          "discovery_prefix": "Discovery-Präfix"
         },
-        "description": "Specify the Tasmota discovery prefix.\n\n⚠️ **Important Note on OTA Updates:**\nFirmware updates always carry inherent risks due to device hardware constraints (such as limited flash memory on ESP8266/ESP8285 devices, power interruptions, or network conditions). It is strongly recommended to test updates on a single device first before updating all devices in bulk. Failed updates or safeboot states on individual devices are typically caused by hardware/network/flash constraints during Tasmota's internal OTA process and do not indicate a bug in this integration.",
+        "data_description": {
+          "discovery_prefix": "Basis-MQTT-Topic-Präfix, unter dem Tasmota-Geräte native Discovery-Nachrichten veröffentlichen (ohne abschließendes '/#')."
+        },
+        "description": "Gib das Tasmota-Discovery-Präfix an.\n\n⚠️ **Wichtiger Hinweis zu OTA-Updates:**\nFirmware-Updates bergen aufgrund von Hardware-Einschränkungen (z. B. begrenztem Flash-Speicher bei ESP8266/ESP8285-Geräten, Stromunterbrechungen oder Netzwerkbedingungen) stets gewisse Risiken. Es wird dringend empfohlen, Updates zunächst auf einem einzelnen Gerät zu testen, bevor alle Geräte gleichzeitig aktualisiert werden. Fehlgeschlagene Updates oder Safeboot-Zustände einzelner Geräte sind in der Regel auf Hardware-, Netzwerk- oder Flash-Einschränkungen während des internen Tasmota-OTA-Prozesses zurückzuführen und deuten nicht auf einen Fehler in dieser Integration hin.",
         "title": "Tasmota Firmware Update"
       },
       "confirm": {
-        "description": "Do you want to set up Tasmota Firmware Update?\n\n⚠️ **Important Note on OTA Updates:**\nFirmware updates always carry inherent risks due to device hardware constraints (such as limited flash memory on ESP8266/ESP8285 devices, power interruptions, or network conditions). It is strongly recommended to test updates on a single device first before updating all devices in bulk. Failed updates or safeboot states on individual devices are typically caused by hardware/network/flash constraints during Tasmota's internal OTA process and do not indicate a bug in this integration.",
+        "description": "Möchtest du Tasmota Firmware Update einrichten?\n\n⚠️ **Wichtiger Hinweis zu OTA-Updates:**\nFirmware-Updates bergen aufgrund von Hardware-Einschränkungen (z. B. begrenztem Flash-Speicher bei ESP8266/ESP8285-Geräten, Stromunterbrechungen oder Netzwerkbedingungen) stets gewisse Risiken. Es wird dringend empfohlen, Updates zunächst auf einem einzelnen Gerät zu testen, bevor alle Geräte gleichzeitig aktualisiert werden. Fehlgeschlagene Updates oder Safeboot-Zustände einzelner Geräte sind in der Regel auf Hardware-, Netzwerk- oder Flash-Einschränkungen während des internen Tasmota-OTA-Prozesses zurückzuführen und deuten nicht auf einen Fehler in dieser Integration hin.",
         "title": "Tasmota Firmware Update"
+      },
+      "reconfigure": {
+        "title": "Tasmota Firmware Update neu konfigurieren",
+        "description": "Aktualisiere das MQTT-Discovery-Präfix zur Erkennung von Tasmota-Geräten.",
+        "data": {
+          "discovery_prefix": "Discovery-Präfix"
+        },
+        "data_description": {
+          "discovery_prefix": "Basis-MQTT-Topic-Präfix, unter dem Tasmota-Geräte native Discovery-Nachrichten veröffentlichen (ohne abschließendes '/#')."
+        }
       },
       "privacy": {
         "title": "Datenverarbeitung & Optionale Community-Hilfe",
@@ -26,46 +42,51 @@
           "privacy_accepted": "Ich habe die Datenverarbeitung verstanden und akzeptiere sie",
           "sentinel_issues_opt_in": "Optional: Geschwärzte Fehler- & Diagnoseberichte über HA Sentinel teilen",
           "sentinel_analytics_opt_in": "Optional: Anonyme Nutzungszähler über HA Sentinel teilen"
+        },
+        "data_description": {
+          "privacy_accepted": "Erforderliche Bestätigung, dass du die obige Übersicht zur Datenverarbeitung vor Abschluss der Einrichtung geprüft hast.",
+          "sentinel_issues_opt_in": "Wenn aktiviert, werden geschwärzte Fehler- und Diagnoseberichte über HA Sentinel geteilt, um Fehler schneller zu beheben.",
+          "sentinel_analytics_opt_in": "Wenn aktiviert, werden anonyme Nutzungszähler ohne persönliche oder Geräte-Kennungen über HA Sentinel geteilt."
         }
       }
     },
     "error": {
-      "invalid_discovery_topic": "Invalid discovery topic",
-      "cannot_connect": "Failed to connect. Please check host, network, or service availability.",
-      "invalid_auth": "Invalid authentication credentials.",
-      "unknown": "Unexpected error occurred.",
-      "timeout": "Connection timed out. Please try again.",
-      "invalid_url": "Invalid URL format.",
-      "no_results": "No matching results found. Please adjust your search.",
+      "invalid_discovery_topic": "Ungültiges Discovery-Topic",
+      "cannot_connect": "Verbindung fehlgeschlagen. Bitte überprüfe Host, Netzwerk oder Dienstverfügbarkeit.",
+      "invalid_auth": "Ungültige Anmeldedaten.",
+      "unknown": "Ein unerwarteter Fehler ist aufgetreten.",
+      "timeout": "Zeitüberschreitung bei der Verbindung. Bitte erneut versuchen.",
+      "invalid_url": "Ungültiges URL-Format.",
+      "no_results": "Keine passenden Ergebnisse gefunden. Bitte passe deine Suche an.",
       "privacy_required": "Bitte bestätige den Datenschutzhinweis, um fortzufahren."
     },
     "abort": {
-      "already_configured": "Service is already configured",
-      "invalid_discovery_info": "Invalid discovery information",
-      "invalid_discovery_prefix": "Invalid discovery prefix",
-      "single_instance_allowed": "Only a single configuration of Tasmota Firmware Update is allowed.",
-      "reauth_successful": "Re-authentication succeeded.",
-      "reconfigure_successful": "Configuration updated successfully.",
-      "unknown": "Unexpected error occurred."
+      "already_configured": "Dienst ist bereits konfiguriert",
+      "invalid_discovery_info": "Ungültige Discovery-Informationen",
+      "invalid_discovery_prefix": "Ungültiges Discovery-Präfix",
+      "single_instance_allowed": "Es ist nur eine Konfiguration von Tasmota Firmware Update erlaubt.",
+      "reauth_successful": "Erneute Authentifizierung erfolgreich.",
+      "reconfigure_successful": "Konfiguration erfolgreich aktualisiert.",
+      "unknown": "Ein unerwarteter Fehler ist aufgetreten."
     },
     "progress": {
-      "connecting": "Connecting and validating configuration...",
-      "discovering": "Searching for local services and devices...",
-      "searching": "Searching available entries...",
-      "validating": "Validating credentials and fetching metadata...",
-      "authenticating": "Authenticating with service...",
-      "loading": "Loading options and service capabilities..."
+      "connecting": "Verbindung wird hergestellt und Konfiguration geprüft...",
+      "discovering": "Suche nach lokalen Diensten und Geräten...",
+      "searching": "Verfügbare Einträge werden gesucht...",
+      "validating": "Zugangsdaten und Metadaten werden geprüft...",
+      "authenticating": "Authentifizierung beim Dienst läuft...",
+      "loading": "Optionen und Dienstfunktionen werden geladen..."
     }
   },
   "title": "Tasmota Firmware Update",
   "issues": {
     "topic_duplicated": {
-      "description": "Several Tasmota devices are sharing the topic {topic}.\n\nTasmota devices with this problem: {offenders}.",
-      "title": "Several Tasmota devices are sharing the same topic"
+      "description": "Mehrere Tasmota-Geräte verwenden dasselbe Topic {topic}.\n\nBetroffene Tasmota-Geräte: {offenders}.",
+      "title": "Mehrere Tasmota-Geräte nutzen dasselbe Topic"
     },
     "topic_no_prefix": {
-      "description": "Tasmota device {name} with IP {ip} does not include `%prefix%` in its FullTopic.\n\nEntities for this device are disabled until the configuration has been corrected.",
-      "title": "Tasmota device {name} has an invalid MQTT topic"
+      "description": "Das Tasmota-Gerät {name} mit der IP {ip} enthält kein `%prefix%` in seinem FullTopic.\n\nDie Entitäten dieses Geräts sind deaktiviert, bis die Konfiguration korrigiert wurde.",
+      "title": "Tasmota-Gerät {name} hat ein ungültiges MQTT-Topic"
     },
     "restart_required": {
       "title": "Neustart erforderlich für Update von {domain}",
@@ -82,12 +103,21 @@
   "options": {
     "step": {
       "init": {
+        "data": {
+          "discovery_prefix": "Discovery-Präfix"
+        },
+        "data_description": {
+          "discovery_prefix": "Basis-MQTT-Topic-Präfix, unter dem Tasmota-Geräte native Discovery-Nachrichten veröffentlichen (ohne abschließendes '/#')."
+        },
         "sections": {
           "github_api": {
             "name": "GitHub API (Optional)",
             "description": "Optionaler GitHub-API-Token für höhere Limits (5.000 Anfr./h). Wenn HA Sentinel installiert und mit GitHub verbunden ist, wird es automatisch genutzt.",
             "data": {
               "github_token": "GitHub Personal Access Token (optionales Override)"
+            },
+            "data_description": {
+              "github_token": "Optionales schreibgeschütztes Fine-Grained-Token, um anonyme GitHub-API-Rate-Limits beim Prüfen von Tasmota-Releases zu vermeiden."
             }
           }
         }

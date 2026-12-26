@@ -5,12 +5,18 @@
         "data": {
           "discovery_prefix": "Discovery prefix"
         },
+        "data_description": {
+          "discovery_prefix": "Base MQTT topic prefix where Tasmota devices publish native discovery messages (without trailing '/#')."
+        },
         "description": "{start_banner}\n\nSpecify the Tasmota discovery prefix.\n\n⚠️ **Important Note on OTA Updates:**\nFirmware updates always carry inherent risks due to device hardware constraints (such as limited flash memory on ESP8266/ESP8285 devices, power interruptions, or network conditions). It is strongly recommended to test updates on a single device first before updating all devices in bulk. Failed updates or safeboot states on individual devices are typically caused by hardware/network/flash constraints during Tasmota's internal OTA process and do not indicate a bug in this integration.",
         "title": "Tasmota Firmware Update"
       },
       "config": {
         "data": {
           "discovery_prefix": "Discovery prefix"
+        },
+        "data_description": {
+          "discovery_prefix": "Base MQTT topic prefix where Tasmota devices publish native discovery messages (without trailing '/#')."
         },
         "description": "Specify the Tasmota discovery prefix.\n\n⚠️ **Important Note on OTA Updates:**\nFirmware updates always carry inherent risks due to device hardware constraints (such as limited flash memory on ESP8266/ESP8285 devices, power interruptions, or network conditions). It is strongly recommended to test updates on a single device first before updating all devices in bulk. Failed updates or safeboot states on individual devices are typically caused by hardware/network/flash constraints during Tasmota's internal OTA process and do not indicate a bug in this integration.",
         "title": "Tasmota Firmware Update"
@@ -19,6 +25,16 @@
         "description": "Do you want to set up Tasmota Firmware Update?\n\n⚠️ **Important Note on OTA Updates:**\nFirmware updates always carry inherent risks due to device hardware constraints (such as limited flash memory on ESP8266/ESP8285 devices, power interruptions, or network conditions). It is strongly recommended to test updates on a single device first before updating all devices in bulk. Failed updates or safeboot states on individual devices are typically caused by hardware/network/flash constraints during Tasmota's internal OTA process and do not indicate a bug in this integration.",
         "title": "Tasmota Firmware Update"
       },
+      "reconfigure": {
+        "title": "Reconfigure Tasmota Firmware Update",
+        "description": "Update the MQTT discovery prefix used to detect Tasmota devices.",
+        "data": {
+          "discovery_prefix": "Discovery prefix"
+        },
+        "data_description": {
+          "discovery_prefix": "Base MQTT topic prefix where Tasmota devices publish native discovery messages (without trailing '/#')."
+        }
+      },
       "privacy": {
         "title": "Data Processing & Optional Community Support",
         "description": "**{integration_name}** — Transparency Summary:\n\n- **Data processed:** {data_scope}\n- **External APIs / Data sources:** {external_apis}\n- **Destination:** {destination}\n- **Update frequency:** {frequency}\n- **Local storage:** {storage}\n\n{sentinel_status_hint}",
@@ -26,6 +42,11 @@
           "privacy_accepted": "I understand and accept this data processing",
           "sentinel_issues_opt_in": "Optional: Share redacted error & diagnostic reports via HA Sentinel",
           "sentinel_analytics_opt_in": "Optional: Share anonymous usage counters via HA Sentinel"
+        },
+        "data_description": {
+          "privacy_accepted": "Required confirmation that you have reviewed the data processing summary above before setup completes.",
+          "sentinel_issues_opt_in": "When enabled, redacted error and diagnostic reports are shared via HA Sentinel to help fix bugs faster.",
+          "sentinel_analytics_opt_in": "When enabled, anonymous usage counters are shared via HA Sentinel with no personal or device identifiers."
         }
       }
     },
@@ -82,12 +103,21 @@
   "options": {
     "step": {
       "init": {
+        "data": {
+          "discovery_prefix": "Discovery prefix"
+        },
+        "data_description": {
+          "discovery_prefix": "Base MQTT topic prefix where Tasmota devices publish native discovery messages (without trailing '/#')."
+        },
         "sections": {
           "github_api": {
             "name": "GitHub API (Optional)",
             "description": "Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically.",
             "data": {
               "github_token": "GitHub Personal Access Token (optional override)"
+            },
+            "data_description": {
+              "github_token": "Optional fine-grained read-only token used to avoid anonymous GitHub API rate limits when checking Tasmota releases."
             }
           }
         }
