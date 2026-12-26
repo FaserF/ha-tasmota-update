@@ -59,10 +59,17 @@ class ProgressFlowMixin:
                         asyncio.shield(self._progress_task), timeout=fast_timeout
                     )
                 except TimeoutError:
-                    pass
+                    _LOGGER.debug(
+                        "Step %s exceeded %.2fs fast threshold; showing progress dialog",
+                        name,
+                        fast_timeout,
+                    )
                 except Exception as exc:  # noqa: BLE001
                     self._progress_task = None
-                    handler, self._progress_on_error = self._progress_on_error, None
+                    handler, self._progress_on_error = (
+                        self._progress_on_error,
+                        None,
+                    )
                     if handler is not None:
                         res = handler(exc)
                         return await res if inspect.isawaitable(res) else res

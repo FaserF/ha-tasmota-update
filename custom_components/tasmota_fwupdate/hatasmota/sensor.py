@@ -8,97 +8,24 @@ from dataclasses import dataclass
 from typing import Any
 
 from .const import (
-    CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
-    CONCENTRATION_PARTS_PER_BILLION,
-    CONCENTRATION_PARTS_PER_MILLION,
     CONF_DEEP_SLEEP,
     CONF_MAC,
     CONF_SENSOR,
-    DEGREE,
-    ELECTRICAL_CURRENT_AMPERE,
-    ELECTRICAL_VOLT_AMPERE,
-    ENERGY_KILO_WATT_HOUR,
-    FREQUENCY_HERTZ,
-    LENGTH_CENTIMETERS,
-    LIGHT_LUX,
-    MASS_KILOGRAMS,
-    PERCENTAGE,
-    POWER_WATT,
-    PRESSURE_HPA,
-    PRESSURE_MMHG,
-    REACTIVE_ENERGY_KILO_VOLT_AMPERE_HOUR,
-    REACTIVE_POWER,
-    SENSOR_AMBIENT,
-    SENSOR_BATTERY,
-    SENSOR_CCT,
-    SENSOR_CF1,
-    SENSOR_CF2_5,
-    SENSOR_CF10,
-    SENSOR_CO2,
-    SENSOR_COLOR_BLUE,
-    SENSOR_COLOR_GREEN,
-    SENSOR_COLOR_RED,
-    SENSOR_CURRENT,
-    SENSOR_CURRENT_NEUTRAL,
-    SENSOR_DEWPOINT,
-    SENSOR_DISTANCE,
-    SENSOR_ECO2,
     SENSOR_ENERGY,
-    SENSOR_ENERGY_EXPORT_ACTIVE,
-    SENSOR_ENERGY_EXPORT_REACTIVE,
-    SENSOR_ENERGY_EXPORT_TARIFF,
-    SENSOR_ENERGY_IMPORT_ACTIVE,
-    SENSOR_ENERGY_IMPORT_REACTIVE,
-    SENSOR_ENERGY_IMPORT_TODAY,
-    SENSOR_ENERGY_IMPORT_TOTAL,
-    SENSOR_ENERGY_IMPORT_TOTAL_TARIFF,
-    SENSOR_ENERGY_IMPORT_YESTERDAY,
     SENSOR_ENERGY_OTHER,
-    SENSOR_ENERGY_TOTAL_START_TIME,
-    SENSOR_FREQUENCY,
-    SENSOR_HUMIDITY,
-    SENSOR_ILLUMINANCE,
-    SENSOR_MOISTURE,
-    SENSOR_PB0_3,
-    SENSOR_PB0_5,
-    SENSOR_PB1,
-    SENSOR_PB2_5,
-    SENSOR_PB5,
-    SENSOR_PB10,
-    SENSOR_PHASE_ANGLE,
-    SENSOR_PM1,
-    SENSOR_PM2_5,
-    SENSOR_PM10,
-    SENSOR_POWER,
-    SENSOR_POWER_ACTIVE,
-    SENSOR_POWER_APPARENT,
-    SENSOR_POWER_FACTOR,
-    SENSOR_POWER_REACTIVE,
-    SENSOR_PRESSURE,
-    SENSOR_PRESSURE_AT_SEA_LEVEL,
-    SENSOR_PROXIMITY,
-    SENSOR_SPEED,
-    SENSOR_TEMPERATURE,
-    SENSOR_TVOC,
-    SENSOR_UNIT_PRESSURE,
-    SENSOR_UNIT_SPEED,
-    SENSOR_UNIT_TEMPERATURE,
-    SENSOR_VOLTAGE,
-    SENSOR_WEIGHT,
-    SPEED_FEET_PER_SECOND,
-    SPEED_KILOMETERS_PER_HOUR,
-    SPEED_KNOT,
-    SPEED_METERS_PER_SECOND,
-    SPEED_MILES_PER_HOUR,
-    SPEED_YARDS_PER_SECOND,
-    TEMP_CELSIUS,
-    TEMP_FAHRENHEIT,
-    TEMP_KELVIN,
-    VOLT,
 )
 from .entity import TasmotaAvailability, TasmotaEntity
 from .models import DiscoveryHashType, TasmotaBaseSensorConfig
 from .mqtt import ReceiveMessage
+from .sensor_maps import (
+    IGNORED_SENSORS,
+    LAST_RESET_SENSOR_MAP,
+    SENSOR_DYNAMIC_UNIT_MAP,
+    SENSOR_UNIT_MAP,
+    SUPPORTED_PRESSURE_UNITS,
+    SUPPORTED_SPEED_UNITS,
+    SUPPORTED_TEMPERATURE_UNITS,
+)
 from .utils import (
     config_get_state_offline,
     config_get_state_online,
@@ -109,120 +36,18 @@ from .utils import (
     get_value_by_path,
 )
 
-IGNORED_SENSORS = ["Time", "PN532", "RDM6300"]
-
-# QUANTITY                        UNIT            CLASS/ICON
-# SENSOR_AMBIENT                  LX              "dev_cla":"illuminance"
-# SENSOR_BATTERY                  %               "dev_cla":"battery"
-# SENSOR_CCT                      K               "ic":"mdi:temperature-kelvin"
-# SENSOR_CO2                      ppm             "ic":"mdi:molecule-co2"
-# SENSOR_COLOR_BLUE               B               "ic":"mdi:palette"
-# SENSOR_COLOR_GREEN              G               "ic":"mdi:palette"
-# SENSOR_COLOR_RED                R               "ic":"mdi:palette"
-# SENSOR_CURRENT                  A               "ic":"mdi:alpha-a-circle-outline"
-# SENSOR_DEWPOINT                                 "ic":"mdi:weather-rainy"
-# SENSOR_DISTANCE                 Cm              "ic":"mdi:leak"
-# SENSOR_ECO2                     ppm             "ic":"mdi:molecule-co2"
-# SENSOR_ENERGY_IMPORT_TODAY      kWh             "dev_cla":"power"
-# SENSOR_ENERGY_IMPORT_TOTAL      kWh             "dev_cla":"power"
-# SENSOR_ENERGY_IMPORT_YESTERDAY  kWh             "dev_cla":"power"
-# SENSOR_ENERGY_TOTAL_START_TIME                  "ic":"mdi:progress-clock"
-# SENSOR_FREQUENCY                Hz              "ic":"mdi:current-ac"
-# SENSOR_HUMIDITY                 %               "dev_cla":"humidity"
-# SENSOR_ILLUMINANCE              LX              "dev_cla":"illuminance"
-# SENSOR_MOISTURE                 %               "ic":"mdi:cup-water"
-# SENSOR_PB0_3                    ppd             "ic":"mdi:flask"
-# SENSOR_PB0_5                    ppd             "ic":"mdi:flask"
-# SENSOR_PB1                      ppd             "ic":"mdi:flask"
-# SENSOR_PB10                     ppd             "ic":"mdi:flask"
-# SENSOR_PB2_5                    ppd             "ic":"mdi:flask"
-# SENSOR_PB5                      ppd             "ic":"mdi:flask"
-# SENSOR_PM1                      µg/m³           "ic":"mdi:air-filter"
-# SENSOR_PM10                     µg/m³           "ic":"mdi:air-filter"
-# SENSOR_PM2_5                    µg/m³           "ic":"mdi:air-filter"
-# SENSOR_POWER                    W               "dev_cla":"power"
-# SENSOR_POWER_APPARENT           VA              "dev_cla":"power"
-# SENSOR_POWER_FACTOR             Cos φ           "ic":"mdi:alpha-f-circle-outline"
-# SENSOR_POWER_REACTIVE           VAr             "dev_cla":"power"
-# SENSOR_PRESSURE                                 "dev_cla":"pressure"
-# SENSOR_PRESSURE_AT_SEA_LEVEL                    "dev_cla":"pressure"
-# SENSOR_PROXIMITY                                "ic":"mdi:ruler"
-# SENSOR_TEMPERATURE                              "dev_cla":"temperature"
-# SENSOR_TVOC                     ppb             "ic":"mdi:air-filter"
-# SENSOR_VOLTAGE                  V               "ic":"mdi:alpha-v-circle-outline"
-# SENSOR_WEIGHT                   Kg              "ic":"mdi:scale"
-
-SENSOR_UNIT_MAP = {
-    SENSOR_AMBIENT: LIGHT_LUX,
-    SENSOR_BATTERY: PERCENTAGE,
-    SENSOR_CCT: TEMP_KELVIN,
-    SENSOR_CF1: CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
-    SENSOR_CF10: CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
-    SENSOR_CF2_5: CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
-    SENSOR_CO2: CONCENTRATION_PARTS_PER_MILLION,
-    SENSOR_COLOR_BLUE: "B",
-    SENSOR_COLOR_GREEN: "G",
-    SENSOR_COLOR_RED: "R",
-    SENSOR_CURRENT_NEUTRAL: ELECTRICAL_CURRENT_AMPERE,
-    SENSOR_CURRENT: ELECTRICAL_CURRENT_AMPERE,
-    SENSOR_DISTANCE: LENGTH_CENTIMETERS,
-    SENSOR_ECO2: CONCENTRATION_PARTS_PER_MILLION,
-    SENSOR_ENERGY: ENERGY_KILO_WATT_HOUR,
-    SENSOR_ENERGY_EXPORT_ACTIVE: ENERGY_KILO_WATT_HOUR,
-    SENSOR_ENERGY_EXPORT_REACTIVE: REACTIVE_ENERGY_KILO_VOLT_AMPERE_HOUR,
-    SENSOR_ENERGY_EXPORT_TARIFF: ENERGY_KILO_WATT_HOUR,
-    SENSOR_ENERGY_IMPORT_ACTIVE: ENERGY_KILO_WATT_HOUR,
-    SENSOR_ENERGY_IMPORT_REACTIVE: REACTIVE_ENERGY_KILO_VOLT_AMPERE_HOUR,
-    SENSOR_ENERGY_IMPORT_TODAY: ENERGY_KILO_WATT_HOUR,
-    SENSOR_ENERGY_IMPORT_TOTAL_TARIFF: ENERGY_KILO_WATT_HOUR,
-    SENSOR_ENERGY_IMPORT_TOTAL: ENERGY_KILO_WATT_HOUR,
-    SENSOR_ENERGY_IMPORT_YESTERDAY: ENERGY_KILO_WATT_HOUR,
-    SENSOR_ENERGY_TOTAL_START_TIME: None,
-    SENSOR_FREQUENCY: FREQUENCY_HERTZ,
-    SENSOR_HUMIDITY: PERCENTAGE,
-    SENSOR_ILLUMINANCE: LIGHT_LUX,
-    SENSOR_MOISTURE: PERCENTAGE,
-    SENSOR_PB0_3: "ppd",
-    SENSOR_PB0_5: "ppd",
-    SENSOR_PB1: "ppd",
-    SENSOR_PB10: "ppd",
-    SENSOR_PB2_5: "ppd",
-    SENSOR_PB5: "ppd",
-    SENSOR_PHASE_ANGLE: DEGREE,
-    SENSOR_PM1: CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
-    SENSOR_PM10: CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
-    SENSOR_PM2_5: CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
-    SENSOR_POWER: POWER_WATT,
-    SENSOR_POWER_ACTIVE: POWER_WATT,
-    SENSOR_POWER_APPARENT: ELECTRICAL_VOLT_AMPERE,
-    SENSOR_POWER_FACTOR: None,
-    SENSOR_POWER_REACTIVE: REACTIVE_POWER,
-    SENSOR_PROXIMITY: " ",
-    SENSOR_TVOC: CONCENTRATION_PARTS_PER_BILLION,
-    SENSOR_VOLTAGE: VOLT,
-    SENSOR_WEIGHT: MASS_KILOGRAMS,
-}
-
-SUPPORTED_PRESSURE_UNITS = [PRESSURE_HPA, PRESSURE_MMHG]
-SUPPORTED_SPEED_UNITS = [
-    SPEED_METERS_PER_SECOND,
-    SPEED_KILOMETERS_PER_HOUR,
-    SPEED_KNOT,
-    SPEED_MILES_PER_HOUR,
-    SPEED_FEET_PER_SECOND,
-    SPEED_YARDS_PER_SECOND,
+__all__ = [
+    "IGNORED_SENSORS",
+    "LAST_RESET_SENSOR_MAP",
+    "SENSOR_DYNAMIC_UNIT_MAP",
+    "SENSOR_UNIT_MAP",
+    "SUPPORTED_PRESSURE_UNITS",
+    "SUPPORTED_SPEED_UNITS",
+    "SUPPORTED_TEMPERATURE_UNITS",
+    "TasmotaSensor",
+    "TasmotaSensorConfig",
+    "get_sensor_entities",
 ]
-SUPPORTED_TEMPERATURE_UNITS = [TEMP_CELSIUS, TEMP_FAHRENHEIT]
-
-SENSOR_DYNAMIC_UNIT_MAP = {
-    SENSOR_DEWPOINT: (SENSOR_UNIT_TEMPERATURE, SUPPORTED_TEMPERATURE_UNITS),
-    SENSOR_PRESSURE: (SENSOR_UNIT_PRESSURE, SUPPORTED_PRESSURE_UNITS),
-    SENSOR_PRESSURE_AT_SEA_LEVEL: (SENSOR_UNIT_PRESSURE, SUPPORTED_PRESSURE_UNITS),
-    SENSOR_SPEED: (SENSOR_UNIT_SPEED, SUPPORTED_SPEED_UNITS),
-    SENSOR_TEMPERATURE: (SENSOR_UNIT_TEMPERATURE, SUPPORTED_TEMPERATURE_UNITS),
-}
-
-LAST_RESET_SENSOR_MAP = {SENSOR_ENERGY_IMPORT_TOTAL: SENSOR_ENERGY_TOTAL_START_TIME}
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -326,7 +151,7 @@ class TasmotaSensor(TasmotaAvailability, TasmotaEntity):
                 raise ValueError
             if state is not None:
                 # Indexed sensors may be announced with more indices than present in
-                # the status. Handle this gracefully wihtout throwing. This is a
+                # the status. Handle this gracefully without throwing. This is a
                 # workaround for energy sensors which are announced with multiple phases
                 # but where the actual sensor sends updates with fewer phases.
                 kwargs = {}
@@ -384,39 +209,6 @@ class TasmotaSensor(TasmotaAvailability, TasmotaEntity):
         return self._cfg.unit
 
 
-# Simple sensor:
-# {"INA219":{"Voltage":4.494,"Current":0.020,"Power":0.089}}
-# Array sensor:
-# {"ENERGY":
-#   {
-#     "TotalStartTime":"2018-11-23T15:33:47",
-#     "Total":0.017,
-#     "TotalTariff":[0.000,0.017],
-#     "Yesterday":0.000,
-#     "Today":0.002,
-#     "ExportActive":0.000,
-#     "ExportTariff":[0.000,0.000],
-#     "Period":0.00,
-#     "Power":0.00,
-#     "ApparentPower":7.84,
-#     "ReactivePower":-7.21,
-#     "Factor":0.39,
-#     "Frequency":50.0,
-#     "Voltage":234.31,
-#     "Current":0.039,
-#     "ImportActive":12.580,
-#     "ImportReactive":0.002,
-#     "ExportReactive":39.131,
-#     "PhaseAngle":290.45}}
-# Nested sensor:
-# {
-#   "Time":"2020-03-03T00:00:00+00:00",
-#   "TX23":{
-#     "Speed":{"Act":14.8,"Avg":8.5,"Min":12.2,"Max":14.8},
-#     "Dir":{"Card":"WSW","Deg":247.5,"Avg":266.1,"AvgCard":"W","Min":247.5,"Max":247.5,"Range":0}
-#   },
-#   "SpeedUnit":"km/h"
-# }
 def _get_sensor_entity(
     sensor_discovery_message: dict,
     device_discovery_msg: dict,

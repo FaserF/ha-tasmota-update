@@ -31,6 +31,15 @@ TO_REDACT = {
     "latitude",
     "longitude",
     "elevation",
+    "github_token",
+    "token",
+    "access_token",
+    "api_key",
+    "secret",
+    "authorization",
+    "mqtt_password",
+    "wifi_password",
+    "psk",
 }
 ISSUE_KEYS_TO_REDACT = {"mac", "topic"}
 
@@ -79,12 +88,15 @@ async def async_get_config_entry_diagnostics(
             "version": entry.version,
             "domain": entry.domain,
             "title": entry.title,
-            "data": async_redact_data(entry.data, TO_REDACT),
+            "data": async_redact_data(dict(entry.data), TO_REDACT),
+            "options": async_redact_data(dict(entry.options), TO_REDACT),
         },
         "release_cache": {
             "version": _release_cache.get("version"),
             "release_url": _release_cache.get("release_url"),
             "last_check": str(_release_cache.get("last_check")),
+            "last_success": str(_release_cache.get("last_success")),
+            "consecutive_failures": _release_cache.get("consecutive_failures", 0),
             "rate_limited": _release_cache.get("rate_limited"),
         },
         "discovered_devices_count": len(discovery_data),

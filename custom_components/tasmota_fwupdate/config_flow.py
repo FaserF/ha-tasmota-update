@@ -116,7 +116,9 @@ class FlowHandler(BaseConfigFlow, domain=DOMAIN):  # type: ignore
         errors: dict[str, str] = {}
         entry = self._get_reconfigure_entry()
         if user_input is not None:
-            prefix = str(user_input[CONF_DISCOVERY_PREFIX]).removesuffix("/#")
+            prefix = str(
+                user_input.get(CONF_DISCOVERY_PREFIX, DEFAULT_PREFIX)
+            ).removesuffix("/#")
             try:
                 valid_subscribe_topic(f"{prefix}/#")
             except vol.Invalid:
