@@ -49,6 +49,7 @@ disallow_untyped_calls = false
 disable_error_code = ["attr-defined", "var-annotated", "arg-type", "method-assign", "import-untyped"]
 
 [tool.pytest.ini_options]
+pythonpath = ["."]
 testpaths = [
     "tests",
 ]

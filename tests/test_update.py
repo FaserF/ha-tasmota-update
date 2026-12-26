@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 import importlib.util
 import sys
 import types
@@ -13,6 +12,9 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 def _ensure_ha_stubs() -> None:
     """Install minimal homeassistant stubs when running outside a full HA env."""
+    root = str(Path(__file__).resolve().parent.parent)
+    if root not in sys.path:
+        sys.path.insert(0, root)
     if importlib.util.find_spec("homeassistant") is not None:
         return
 
@@ -205,7 +207,7 @@ def _make_entity() -> TasmotaUpdateEntity:
     return entity
 
 
-def test_two_stage_ota_stays_available_through_minimal() -> None:
+async def test_two_stage_ota_stays_available_through_minimal() -> None:
     """Entity must not flap unavailable/unsupported across minimal intermediate reboot."""
     entity = _make_entity()
     t0 = datetime(2026, 12, 19, 12, 0, 0, tzinfo=UTC)
@@ -221,7 +223,7 @@ def test_two_stage_ota_stays_available_through_minimal() -> None:
             return_value=t0,
         ),
     ):
-        asyncio.run(entity.async_install("16.1.0", False))
+        await entity.async_install("16.1.0", False)
 
         assert entity.in_progress is True
         assert entity.available is True
@@ -230,7 +232,7 @@ def test_two_stage_ota_stays_available_through_minimal() -> None:
         entity._tasmota_entity.update_firmware.assert_awaited_once_with(None)
 
         # Duplicate install click ignored
-        asyncio.run(entity.async_install("16.1.0", False))
+        await entity.async_install("16.1.0", False)
         assert entity._tasmota_entity.update_firmware.await_count == 1
 
     # Early stale Status 2 echo right after Upgrade 1
@@ -247,7 +249,7 @@ def test_two_stage_ota_stays_available_through_minimal() -> None:
         "custom_components.tasmota_fwupdate.update_part1.dt_util.utcnow",
         return_value=t0 + timedelta(seconds=30),
     ):
-        asyncio.run(entity.availability_updated(False))
+        await entity.availability_updated(False)
         assert entity.available is True
         assert entity.in_progress is True
         assert entity.extra_state_attributes["update_stage"] == "rebooting"
@@ -257,7 +259,7 @@ def test_two_stage_ota_stays_available_through_minimal() -> None:
         "custom_components.tasmota_fwupdate.update_part1.dt_util.utcnow",
         return_value=t0 + timedelta(seconds=55),
     ):
-        asyncio.run(entity.availability_updated(True))
+        await entity.availability_updated(True)
         entity._tasmota_entity.poll_status.assert_awaited_once()
         assert entity.available is True
         assert entity.extra_state_attributes["update_stage"] == "verifying"
@@ -280,7 +282,7 @@ def test_two_stage_ota_stays_available_through_minimal() -> None:
         "custom_components.tasmota_fwupdate.update_part1.dt_util.utcnow",
         return_value=t0 + timedelta(seconds=95),
     ):
-        asyncio.run(entity.availability_updated(False))
+        await entity.availability_updated(False)
         assert entity.available is True
         assert entity.in_progress is True
 
@@ -288,7 +290,7 @@ def test_two_stage_ota_stays_available_through_minimal() -> None:
         "custom_components.tasmota_fwupdate.update_part1.dt_util.utcnow",
         return_value=t0 + timedelta(seconds=120),
     ):
-        asyncio.run(entity.availability_updated(True))
+        await entity.availability_updated(True)
         assert entity._tasmota_entity.poll_status.await_count == 2
 
     # Final full firmware arrives -> clean completion
@@ -306,7 +308,7 @@ def test_two_stage_ota_stays_available_through_minimal() -> None:
         unsub.assert_called_once()
 
 
-def test_update_timeout_clears_state_and_restores_availability() -> None:
+async def test_update_timeout_clears_state_and_restores_availability() -> None:
     """Progress tick timeout clears update state and restores real availability."""
     entity = _make_entity()
     t0 = datetime(2026, 12, 19, 12, 0, 0, tzinfo=UTC)
@@ -322,14 +324,14 @@ def test_update_timeout_clears_state_and_restores_availability() -> None:
             return_value=t0,
         ),
     ):
-        asyncio.run(entity.async_install("16.1.0", False))
+        await entity.async_install("16.1.0", False)
 
     # Device goes offline and never returns
     with patch(
         "custom_components.tasmota_fwupdate.update_part1.dt_util.utcnow",
         return_value=t0 + timedelta(seconds=20),
     ):
-        asyncio.run(entity.availability_updated(False))
+        await entity.availability_updated(False)
         assert entity.available is True
 
     # After UPDATE_TIMEOUT, progress tick finishes update and reveals real availability
