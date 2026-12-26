@@ -6,6 +6,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import re
+from contextlib import suppress
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -22,6 +23,20 @@ from homeassistant.helpers.dispatcher import (
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.event import async_track_time_interval
 from packaging.version import Version
+
+try:
+    from homeassistant.helpers.update_coordinator import (  # type: ignore[attr-defined]
+        UpdateFailedUnreachable,
+    )
+except ImportError:
+    try:
+        from homeassistant.helpers.update_coordinator import (
+            UpdateFailed as UpdateFailedUnreachable,  # type: ignore[assignment,misc]
+        )
+    except ImportError:
+
+        class UpdateFailedUnreachable(Exception):  # type: ignore[no-redef]
+            """Fallback exception when HA update_coordinator is unavailable."""
 
 from .const import DATA_REMOVE_DISCOVER_COMPONENT, DOMAIN
 from .discovery import TASMOTA_DISCOVERY_ENTITY_NEW
@@ -40,6 +55,11 @@ _LOGGER = logging.getLogger(__name__)
 GITHUB_RELEASES_URL = "https://api.github.com/repos/arendst/Tasmota/releases/latest"
 GITHUB_RELEASE_PAGE = "https://github.com/arendst/Tasmota/releases/latest"
 VERSION_CHECK_INTERVAL = timedelta(hours=24)
+GITHUB_FETCH_TIMEOUT = 15.0
+GITHUB_FETCH_MAX_RETRIES = 2
+GITHUB_RETRY_BASE_DELAY = 1.0
+GITHUB_RETRY_STATUSES = (502, 503, 504)
+GITHUB_LOG_WARN_THRESHOLD = 3
 UPDATE_TIMEOUT = timedelta(minutes=8)
 UPDATE_PROGRESS_INTERVAL = timedelta(seconds=5)
 UPDATE_SAME_VERSION_GRACE = timedelta(seconds=45)
@@ -66,8 +86,50 @@ _release_cache: dict[str, Any] = {
     "release_notes": None,
     "etag": None,
     "last_check": None,
+    "last_success": None,
+    "consecutive_failures": 0,
     "rate_limited": False,
 }
+
+
+def _cached_release_fallback(*, rate_limited: bool = False) -> dict[str, Any] | None:
+    """Return cached release info when GitHub is transiently unreachable."""
+    if not _release_cache.get("version"):
+        return None
+    return {
+        "version": _release_cache["version"],
+        "release_url": _release_cache.get("release_url"),
+        "release_notes": _release_cache.get("release_notes"),
+        "release_summary": _release_cache.get("release_summary"),
+        "etag": _release_cache.get("etag"),
+        "rate_limited": rate_limited,
+        "stale": True,
+    }
+
+
+def _record_fetch_failure(reason: str, err: BaseException | None = None) -> None:
+    """Log transient GitHub fetch failures quietly until repeated failures occur."""
+    failures = int(_release_cache.get("consecutive_failures") or 0) + 1
+    _release_cache["consecutive_failures"] = failures
+    has_cache = bool(_release_cache.get("version"))
+    detail = f": {err}" if err else ""
+    if failures < GITHUB_LOG_WARN_THRESHOLD:
+        _LOGGER.debug(
+            "%s%s (attempt %d/%d, %s)",
+            reason,
+            detail,
+            failures,
+            GITHUB_LOG_WARN_THRESHOLD,
+            "using cached release data" if has_cache else "no cached release yet",
+        )
+    else:
+        _LOGGER.warning(
+            "%s%s after %d consecutive failures (%s)",
+            reason,
+            detail,
+            failures,
+            "serving cached release data" if has_cache else "no cached release available",
+        )
 
 
 async def _fetch_latest_version_redirect(
@@ -75,7 +137,7 @@ async def _fetch_latest_version_redirect(
 ) -> dict[str, Any] | None:
     """Resolve latest Tasmota release tag via GitHub HTML redirect (no API quota)."""
     try:
-        async with asyncio.timeout(10):
+        async with asyncio.timeout(GITHUB_FETCH_TIMEOUT):
             async with session.head(
                 GITHUB_RELEASE_PAGE, allow_redirects=False
             ) as response:
@@ -87,88 +149,152 @@ async def _fetch_latest_version_redirect(
                         _LOGGER.debug(
                             "Resolved latest Tasmota version via redirect: %s", version
                         )
+                        same_ver = _release_cache.get("version") == version
                         return {
                             "version": version,
                             "release_url": location,
-                            "release_notes": _release_cache.get("release_notes"),
-                            "release_summary": _release_cache.get("release_summary"),
+                            "release_notes": (
+                                _release_cache.get("release_notes")
+                                if same_ver
+                                else None
+                            ),
+                            "release_summary": (
+                                _release_cache.get("release_summary")
+                                if same_ver
+                                else None
+                            ),
+                            "etag": (
+                                _release_cache.get("etag") if same_ver else None
+                            ),
                             "rate_limited": False,
+                            "stale": False,
                         }
     except (TimeoutError, aiohttp.ClientError) as err:
         _LOGGER.debug("GitHub redirect fallback failed for Tasmota release: %s", err)
     return None
 
 
-async def _fetch_latest_release(hass: HomeAssistant) -> dict[str, Any] | None:
-    """Fetch the latest Tasmota release info from GitHub with ETag and redirect fallback.
+async def _fetch_latest_release(
+    hass: HomeAssistant,
+    entry: ConfigEntry | None = None,
+) -> dict[str, Any] | None:
+    """Fetch latest Tasmota release info from GitHub with retry, backoff, ETag, and cache fallback."""
+    session = async_get_clientsession(hass)
+    etag = str(_release_cache.get("etag") or "")
+    last_error: BaseException | None = None
+    last_status: int | None = None
 
-    Uses Home Assistant's shared aiohttp session for efficiency and proper cleanup.
-    """
     try:
-        session = async_get_clientsession(hass)
-        etag = str(_release_cache.get("etag") or "")
-        status, data, resp_headers = await async_github_api_get_json(
-            hass,
-            "/repos/arendst/Tasmota/releases/latest",
-            etag=etag,
-            timeout=10.0,
-            session=session,
-        )
-        if status == 304 and _release_cache.get("version"):
-            _LOGGER.debug("Tasmota release cache unchanged (HTTP 304)")
-            return {
-                "version": _release_cache["version"],
-                "release_url": _release_cache.get("release_url"),
-                "release_notes": _release_cache.get("release_notes"),
-                "release_summary": _release_cache.get("release_summary"),
-                "etag": resp_headers.get("etag") or _release_cache.get("etag"),
-                "rate_limited": False,
-            }
-        if status == 200 and isinstance(data, dict):
-            tag = data.get("tag_name", "")
-            version = tag.lstrip("v")
-            release_url = data.get("html_url", GITHUB_RELEASE_PAGE)
-            raw_notes = data.get("body", "")
-            release_notes = normalize_release_notes(raw_notes, tag)
-            release_summary = build_release_summary(release_notes)
-            _LOGGER.debug(
-                "Fetched latest Tasmota release: %s (%s)",
-                version,
-                release_url,
-            )
-            return {
-                "version": version,
-                "release_url": release_url,
-                "release_notes": release_notes,
-                "release_summary": release_summary,
-                "etag": resp_headers.get("etag"),
-                "rate_limited": False,
-            }
-        if status in (403, 429):
-            _LOGGER.debug(
-                "GitHub API rate limit exceeded (status %s) when fetching Tasmota release; using redirect/cache fallback",
-                status,
-            )
-            redirect_info = await _fetch_latest_version_redirect(session)
-            if redirect_info:
-                return redirect_info
-            if _release_cache.get("version"):
-                return {
-                    **_release_cache,
-                    "rate_limited": True,
-                }
-            return {"rate_limited": True}
+        for attempt in range(GITHUB_FETCH_MAX_RETRIES + 1):
+            try:
+                status, data, resp_headers = await async_github_api_get_json(
+                    hass,
+                    "/repos/arendst/Tasmota/releases/latest",
+                    entry=entry,
+                    etag=etag,
+                    timeout=GITHUB_FETCH_TIMEOUT,
+                    session=session,
+                )
+            except (TimeoutError, aiohttp.ClientError) as err:
+                last_error = err
+                if attempt < GITHUB_FETCH_MAX_RETRIES:
+                    delay = GITHUB_RETRY_BASE_DELAY * (2**attempt)
+                    _LOGGER.debug(
+                        "Transient error fetching latest Tasmota release (%s); retrying in %.1fs (%d/%d)",
+                        type(err).__name__,
+                        delay,
+                        attempt + 1,
+                        GITHUB_FETCH_MAX_RETRIES,
+                    )
+                    await asyncio.sleep(delay)
+                    continue
+                raise UpdateFailedUnreachable(
+                    f"Timeout or connection error fetching latest Tasmota release: {err}"
+                ) from err
 
-        _LOGGER.warning(
-            "GitHub API returned status %s when fetching Tasmota release",
-            status,
+            last_status = status
+            if status == 304 and _release_cache.get("version"):
+                _LOGGER.debug("Tasmota release cache unchanged (HTTP 304)")
+                _release_cache["consecutive_failures"] = 0
+                return {
+                    "version": _release_cache["version"],
+                    "release_url": _release_cache.get("release_url"),
+                    "release_notes": _release_cache.get("release_notes"),
+                    "release_summary": _release_cache.get("release_summary"),
+                    "etag": resp_headers.get("etag") or _release_cache.get("etag"),
+                    "rate_limited": False,
+                    "stale": False,
+                }
+            if status == 200 and isinstance(data, dict):
+                tag = data.get("tag_name", "")
+                version = tag.lstrip("v")
+                release_url = data.get("html_url", GITHUB_RELEASE_PAGE)
+                raw_notes = data.get("body", "")
+                release_notes = normalize_release_notes(raw_notes, tag)
+                release_summary = build_release_summary(release_notes)
+                _release_cache["consecutive_failures"] = 0
+                _LOGGER.debug(
+                    "Fetched latest Tasmota release: %s (%s)",
+                    version,
+                    release_url,
+                )
+                return {
+                    "version": version,
+                    "release_url": release_url,
+                    "release_notes": release_notes,
+                    "release_summary": release_summary,
+                    "etag": resp_headers.get("etag"),
+                    "rate_limited": False,
+                    "stale": False,
+                }
+            if status in (403, 429):
+                _LOGGER.debug(
+                    "GitHub API rate limit exceeded (status %s) when fetching Tasmota release; using redirect/cache fallback",
+                    status,
+                )
+                redirect_info = await _fetch_latest_version_redirect(session)
+                if redirect_info:
+                    _release_cache["consecutive_failures"] = 0
+                    return redirect_info
+                cached = _cached_release_fallback(rate_limited=True)
+                if cached is not None:
+                    return cached
+                return {"rate_limited": True, "stale": True}
+            if status in GITHUB_RETRY_STATUSES and attempt < GITHUB_FETCH_MAX_RETRIES:
+                delay = GITHUB_RETRY_BASE_DELAY * (2**attempt)
+                _LOGGER.debug(
+                    "GitHub API returned transient status %s; retrying in %.1fs (%d/%d)",
+                    status,
+                    delay,
+                    attempt + 1,
+                    GITHUB_FETCH_MAX_RETRIES,
+                )
+                await asyncio.sleep(delay)
+                continue
+            if status in GITHUB_RETRY_STATUSES or status == 0:
+                raise UpdateFailedUnreachable(
+                    f"GitHub API unreachable (status {status})"
+                )
+
+            _record_fetch_failure(
+                f"GitHub API returned status {status} when fetching Tasmota release"
+            )
+            return _cached_release_fallback()
+    except UpdateFailedUnreachable as err:
+        redirect_info = await _fetch_latest_version_redirect(session)
+        if redirect_info:
+            _release_cache["consecutive_failures"] = 0
+            return redirect_info
+        reason = (
+            "Timeout fetching latest Tasmota release from GitHub"
+            if isinstance(last_error, TimeoutError)
+            else f"Unreachable GitHub API while fetching latest Tasmota release (status={last_status})"
         )
-    except TimeoutError:
-        _LOGGER.warning("Timeout fetching latest Tasmota release from GitHub")
-    except aiohttp.ClientError as err:
-        _LOGGER.warning("Error fetching latest Tasmota release: %s", err)
+        _record_fetch_failure(reason, last_error or err)
+        return _cached_release_fallback()
     except Exception:  # noqa: BLE001
         _LOGGER.exception("Unexpected error fetching Tasmota release")
+        return _cached_release_fallback()
     return None
 
 
@@ -190,11 +316,23 @@ async def async_setup_entry(
 
     async def _refresh_latest_release(_now: datetime | None = None) -> None:
         """Refresh the cached release info."""
-        release_info = await _fetch_latest_release(hass)
+        release_info = await _fetch_latest_release(hass, config_entry)
         _LOGGER.debug("Refresh latest release info: %s", release_info)
+        _release_cache["last_check"] = _now
         if release_info:
-            _release_cache.update(release_info)
-            _release_cache["last_check"] = _now
+            is_stale = bool(release_info.get("stale"))
+            if not is_stale:
+                prev_etag = _release_cache.get("etag")
+                _release_cache.update(
+                    {k: v for k, v in release_info.items() if k != "stale"}
+                )
+                if release_info.get("etag") is None and prev_etag:
+                    _release_cache["etag"] = prev_etag
+                _release_cache["last_success"] = _now
+            else:
+                _release_cache["rate_limited"] = bool(
+                    release_info.get("rate_limited", False)
+                )
             # Notify all update entities to refresh
             async_dispatcher_send(hass, f"{DOMAIN}_release_update", release_info)
 
@@ -207,9 +345,9 @@ async def async_setup_entry(
             unsub = hass.bus.async_listen_once(
                 EVENT_HOMEASSISTANT_STARTED, lambda _ev: started.set()
             )
-            try:
+            with suppress(TimeoutError):
                 await asyncio.wait_for(started.wait(), timeout=120)
-            except TimeoutError:
+            if not started.is_set():
                 unsub()
         await _refresh_latest_release()
 
