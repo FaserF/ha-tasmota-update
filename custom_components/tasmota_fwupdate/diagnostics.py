@@ -41,7 +41,7 @@ TO_REDACT = {
     "wifi_password",
     "psk",
 }
-ISSUE_KEYS_TO_REDACT = {"mac", "topic"}
+ISSUE_KEYS_TO_REDACT = {"mac", "topic", "entry_title"}
 
 
 def _anonymize_mac(mac: str) -> str:
@@ -87,7 +87,6 @@ async def async_get_config_entry_diagnostics(
             "entry_id": entry.entry_id,
             "version": entry.version,
             "domain": entry.domain,
-            "title": entry.title,
             "data": async_redact_data(dict(entry.data), TO_REDACT),
             "options": async_redact_data(dict(entry.options), TO_REDACT),
         },

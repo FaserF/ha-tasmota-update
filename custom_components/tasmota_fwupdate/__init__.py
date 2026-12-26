@@ -33,12 +33,14 @@ from .hatasmota.const import (
 )
 from .hatasmota.models import TasmotaDeviceConfig
 from .hatasmota.mqtt import TasmotaMQTTClient
+from .pii_migration import async_sanitize_entry_and_registry
 
 _LOGGER = logging.getLogger(__name__)
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up Tasmota from a config entry."""
+    await async_sanitize_entry_and_registry(hass, entry, "Tasmota Firmware Update")
     _LOGGER.debug("tasmota_fwupdate async_setup_entry called")
     hass.data[DATA_UNSUB] = []
 
