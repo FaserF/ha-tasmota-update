@@ -16,6 +16,7 @@ from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, Device
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity import Entity
 
+from .device_identity import mac_connection
 from .discovery import (
     TASMOTA_DISCOVERY_ENTITY_UPDATED,
     clear_discovery_hash,
@@ -44,9 +45,11 @@ class TasmotaEntity(Entity):
         """Initialize."""
         self._tasmota_entity = tasmota_entity
         self._unique_id = tasmota_entity.unique_id
-        self._attr_device_info = DeviceInfo(
-            connections={(CONNECTION_NETWORK_MAC, tasmota_entity.mac)}
+        conn = mac_connection(tasmota_entity.mac) or (
+            CONNECTION_NETWORK_MAC,
+            tasmota_entity.mac.lower(),
         )
+        self._attr_device_info = DeviceInfo(connections={conn})
 
     async def async_added_to_hass(self) -> None:
         """Subscribe to MQTT events."""
