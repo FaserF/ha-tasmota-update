@@ -12,7 +12,7 @@ from typing import Any
 
 import aiohttp
 from homeassistant.components import update
-from homeassistant.components.update import UpdateEntityFeature, UpdateEntityFeature
+from homeassistant.components.update import UpdateEntity, UpdateEntityFeature
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession

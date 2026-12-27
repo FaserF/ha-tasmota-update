@@ -83,6 +83,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     # device_automation setup removed to avoid adding unwanted "Switches"/Triggers
     # await device_automation.async_setup_entry(hass, entry)
+    from .backup_service import async_register_backup_service
+
+    async_register_backup_service(hass)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     discovery_prefix = entry.data[CONF_DISCOVERY_PREFIX]
     _LOGGER.debug("Starting discovery with prefix: %s", discovery_prefix)
