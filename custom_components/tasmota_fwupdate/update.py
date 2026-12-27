@@ -12,7 +12,7 @@ from typing import Any
 
 import aiohttp
 from homeassistant.components import update
-from homeassistant.components.update import UpdateEntity, UpdateEntityFeature
+from homeassistant.components.update import UpdateEntityFeature, UpdateEntityFeature
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -404,6 +404,7 @@ class TasmotaUpdateEntity(
             UpdateEntityFeature.INSTALL
             | UpdateEntityFeature.PROGRESS
             | UpdateEntityFeature.RELEASE_NOTES
+            | UpdateEntityFeature.BACKUP
         )
         self._attr_title = "Tasmota"
         self._attr_installed_version: str | None = None  # type: ignore[assignment]
