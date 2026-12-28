@@ -31,11 +31,6 @@ on:
         required: false
         default: ""
         type: string
-      sync_counterpart:
-        description: "Trigger paired counterpart release sync (when enabled)"
-        required: false
-        default: true
-        type: boolean
       re_release:
         description: "Re-release / update existing tag & GitHub release without bumping version"
         required: false
@@ -103,7 +98,7 @@ jobs:
       channel: ${{ github.event_name == 'workflow_dispatch' && inputs.channel || 'stable' }}
       bump_level: ${{ github.event_name == 'workflow_dispatch' && inputs.bump_level || 'patch' }}
       version_override: ${{ github.event_name == 'workflow_dispatch' && inputs.version_override || '' }}
-      sync_counterpart: ${{ github.event_name != 'workflow_dispatch' || inputs.sync_counterpart != false }}
+      sync_counterpart: true
       re_release: ${{ github.event_name == 'workflow_dispatch' && inputs.re_release || false }}
       prerelease: ${{ github.event_name == 'workflow_dispatch' && inputs.prerelease || 'auto' }}
       draft: ${{ github.event_name == 'workflow_dispatch' && inputs.draft || false }}
