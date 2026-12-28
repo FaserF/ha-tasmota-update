@@ -50,7 +50,7 @@ _IGNORED_HOSTS = (
     "example.com",
     "localhost",
     "127.0.0.1",
-    "0.0.0.0",
+    "0.0.0.0",  # nosec B104 - denylist entry, not a socket bind
     "w3.org",
     "schemas.xmlsoap.org",
     "json-schema.org",
@@ -141,13 +141,11 @@ def _package_fingerprint(pkg: Path) -> str:
         for pyf in sorted(pkg.rglob("*.py")):
             if "__pycache__" in pyf.parts or pyf.name in _SKIP_PY_FILES:
                 continue
-            try:
+            with suppress(OSError):
                 st = pyf.stat()
                 parts.append(
                     f"{pyf.relative_to(pkg).as_posix()}:{st.st_mtime_ns}:{st.st_size}"
                 )
-            except OSError:
-                continue
     return "|".join(parts)
 
 
