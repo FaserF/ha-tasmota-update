@@ -60,6 +60,10 @@ Tasmota Firmware update custom Homeassistant Integration
 | `sentinel_issues_opt_in` | `config:privacy` | `string/auto` | Optional: Share redacted error & diagnostic reports via HA Sentinel |
 | `sentinel_analytics_opt_in` | `config:privacy` | `string/auto` | Optional: Share anonymous usage counters via HA Sentinel |
 
+## 🔌 Services & Endpoints
+
+**Home Assistant Services:** `tasmota_fwupdate.create_backup`
+
 ## 🔌 Integrations & Protocols
 
 | Integration | Protocol | Description |

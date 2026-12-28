@@ -60,16 +60,13 @@ class ProgressFlowMixin:
                     )
                 except TimeoutError:
                     _LOGGER.debug(
-                        "Step %s exceeded %.2fs fast threshold; showing progress dialog",
-                        name,
+                        "Fast timeout (%.2fs) elapsed for step %s; showing progress",
                         fast_timeout,
+                        name,
                     )
                 except Exception as exc:  # noqa: BLE001
                     self._progress_task = None
-                    handler, self._progress_on_error = (
-                        self._progress_on_error,
-                        None,
-                    )
+                    handler, self._progress_on_error = self._progress_on_error, None
                     if handler is not None:
                         res = handler(exc)
                         return await res if inspect.isawaitable(res) else res
