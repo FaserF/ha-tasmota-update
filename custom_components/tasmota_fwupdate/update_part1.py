@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.update import UpdateEntityFeature
 from homeassistant.core import callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.dispatcher import (
     async_dispatcher_connect,
 )
@@ -196,6 +197,12 @@ class _TasmotaUpdateEntityPart1Mixin:
         if self._unsupported_reason is None:
             features |= UpdateEntityFeature.INSTALL
         return features
+
+    def version_is_newer(self, latest_version: str, installed_version: str) -> bool:
+        """Prevent false downgrade prompts when device runs a newer or dev build."""
+        from .update_base import version_is_newer as _base_version_is_newer
+
+        return _base_version_is_newer(latest_version, installed_version)
 
     @property
     def available(self) -> bool:
@@ -401,12 +408,12 @@ class _TasmotaUpdateEntityPart1Mixin:
         # This does NOT apply to current firmware (>= 9.1.0) where url=None intentionally means
         # "send Upgrade 1 only, let device use its own OtaUrl".
         if url is None and next_target and next_target != self._attr_latest_version:
-            _LOGGER.error(
-                "Cannot auto-upgrade from version %s - manual upgrade to at least %s required",
-                self._attr_installed_version,
-                next_target,
+            msg = (
+                f"Cannot auto-upgrade from version {self._attr_installed_version} - "
+                f"manual upgrade to at least {next_target} required"
             )
-            return
+            _LOGGER.error(msg)
+            raise HomeAssistantError(msg)
 
         if next_target and next_target != self._attr_latest_version:
             _LOGGER.info(

@@ -404,7 +404,6 @@ class TasmotaUpdateEntity(
             UpdateEntityFeature.INSTALL
             | UpdateEntityFeature.PROGRESS
             | UpdateEntityFeature.RELEASE_NOTES
-            | UpdateEntityFeature.BACKUP
         )
         self._attr_title = "Tasmota"
         self._attr_installed_version: str | None = None  # type: ignore[assignment]
